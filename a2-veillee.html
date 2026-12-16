@@ -366,7 +366,7 @@ Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='
 Object.values(N).forEach(n=>{
   if(n.type!=='p')return;
   const L=Math.floor(n.kids.length/2);   // one partner: on the right; two: one each side; more: alternate outward
-  n.kids.forEach((u,i)=>{if(i<L){u.side=-1;u.rank=L-1-i}else{u.side=1;u.rank=i-L}});
+  n.kids.forEach((u,i)=>{u.ord=i;if(i<L){u.side=-1;u.rank=L-1-i}else{u.side=1;u.rank=i-L}});
 });
 const SAG=0;
 const vis=n=>n.type==='p'?(n.open?n.kids:[]):n.kids;
@@ -496,9 +496,12 @@ function draw(){
       }
       v.knot.setAttribute('cx',f1(k.x));v.knot.setAttribute('cy',f1(k.y));v.knot.style.opacity=Math.min(c.o,P0.o).toFixed(3);
     }else{
-      // a child: one smooth curve from the couple's knot into the portrait
-      const k=knotOf(pv.cur,pv.n),x0=k.x,y0=k.y+5,x1=c.x,y1=c.y-6,h=Math.max(30,y1-y0);
-      d=`M${f1(x0)},${f1(y0)}C${f1(x0)},${f1(y0+h*.55)} ${f1(x1)},${f1(y1-h*.5)} ${f1(x1)},${f1(y1)}`;
+      // a child: straight down from the couple's knot, along the family's branch, straight down into the portrait.
+      // each marriage has its own branch height (later ones closer to the row), so branches never overlap
+      const k=knotOf(pv.cur,pv.n),kx=k.x,ky=k.y+5,cx=c.x,cy=c.y-6,dx=cx-kx,bus=pv.cur.y+PH+72-pv.n.ord*14;
+      if(Math.abs(dx)<1.5)d=`M${f1(kx)},${f1(ky)}V${f1(cy)}`;
+      else{const s=Math.sign(dx),r=Math.max(0,Math.min(4,Math.abs(dx)/2,(bus-ky)/2,(cy-bus)/2));
+        d=`M${f1(kx)},${f1(ky)}V${f1(bus-r)}Q${f1(kx)},${f1(bus)} ${f1(kx+s*r)},${f1(bus)}H${f1(cx-s*r)}Q${f1(cx)},${f1(bus)} ${f1(cx)},${f1(bus+r)}V${f1(cy)}`}
     }
     v.link.setAttribute('d',d);if(v.spark)v.spark.setAttribute('d',d);
     const o=Math.min(c.o,pv.cur.o).toFixed(3);v.link.style.opacity=o;if(v.spark)v.spark.style.opacity=o;
