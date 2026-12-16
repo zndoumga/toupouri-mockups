@@ -211,7 +211,8 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 
 /* ---------- phone ---------- */
 @media (max-width:860px){
-  #top{padding:14px 14px;flex-wrap:wrap;gap:8px}
+  #top{padding:14px 14px;flex-wrap:wrap;gap:8px;transition:opacity .4s,transform .5s var(--ease)}
+  body.card-on #top{opacity:0;transform:translateY(-24px);pointer-events:none}
   .mark{font-size:24px}
   #top .link,#top .btn.ghost .t{display:none}
   #top .btn.ghost{width:46px;padding:0}
@@ -226,7 +227,7 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   #zoom{right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
   #zoom button:not(#zFit){display:none}
   #clans{display:none}
-  #card{top:auto;left:0;right:0;bottom:0;width:auto;height:min(60vh,560px);border-radius:30px 30px 0 0;transform:translateY(105%)}
+  #card{top:auto;left:0;right:0;bottom:0;width:auto;height:min(84vh,740px);border-radius:30px 30px 0 0;transform:translateY(105%)}
   .grab{display:block;height:24px;flex:none;touch-action:none}
   .grab::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:rgba(246,238,223,.25);margin:10px auto 0}
   #cardBody{padding:6px 22px calc(30px + env(safe-area-inset-bottom))}
@@ -532,7 +533,7 @@ function drawGens(){genEls.forEach((el,d)=>{el.style.transform=`translateY(${(ca
 /* ---------- camera ---------- */
 function freeArea(){
   const W=innerWidth,H=innerHeight,on=cardEl.classList.contains('on');
-  if(isMob())return{l:14,r:W-14,t:150,b:on?H-Math.min(H*.6,560)-10:H-70};
+  if(isMob())return on?{l:14,r:W-14,t:10,b:H-Math.min(H*.84,740)-6}:{l:14,r:W-14,t:150,b:H-70};
   return{l:170,r:on?W-470:W-80,t:110,b:H-40};
 }
 function bboxOf(keys){
