@@ -338,7 +338,7 @@ Object.values(N).forEach(n=>{
   const L=Math.floor(n.kids.length/2);   // one partner: on the right; two: one each side; more: alternate outward
   n.kids.forEach((u,i)=>{if(i<L){u.side=-1;u.rank=L-1-i}else{u.side=1;u.rank=i-L}});
 });
-const SAG=8;
+const SAG=0;
 const vis=n=>n.type==='p'?(n.open?n.kids:[]):n.kids;
 function measure(n){
   if(!n.open||!n.kids.length){n.sw=PW;n.rowOff=0;n.pc=PW/2;return}
@@ -452,15 +452,15 @@ function draw(){
     let d;
     const knotOf=(U,u)=>({x:U.x-u.side*(SPW/2+KG/2),y:U.y+PCY+SAG});
     if(n.type==='u'){
-      // a marriage: a soft hanging line between the two, with the knot at its lowest point
+      // a marriage: people on the same level are joined by straight lines
       const P0=pv.cur,s=n.side,y=c.y+PCY,k=knotOf(c,n),ex=c.x-s*(SPOR/2+5);
       if(n.rank===0){
-        const px=P0.x+s*(POR/2+5),qx=2*k.x-(px+ex)/2,qy=2*k.y-y;
-        d=`M${f1(px)},${f1(y)}Q${f1(qx)},${f1(qy)} ${f1(ex)},${f1(y)}`;
+        const px=P0.x+s*(POR/2+5);
+        d=`M${f1(px)},${f1(y)}H${f1(ex)}`;
       }else{
-        // a partner further out: an arc over the row lands on their knot
-        const ax=P0.x+s*POR*.3,ay=P0.y+8,top=P0.y-16-14*n.rank;
-        d=`M${f1(ax)},${f1(ay)}C${f1(ax+s*30)},${f1(top)} ${f1(k.x-s*46)},${f1(top)} ${f1(k.x)},${f1(k.y)}Q${f1((k.x+ex)/2)},${f1(k.y+SAG*.6)} ${f1(ex)},${f1(y)}`;
+        // a partner further out: up from the person, across above the row, down onto their knot
+        const ax=P0.x+s*POR*.3,ay=P0.y+7,top=P0.y-14-14*n.rank,r=8;
+        d=`M${f1(ax)},${f1(ay)}V${f1(top+r)}Q${f1(ax)},${f1(top)} ${f1(ax+s*r)},${f1(top)}H${f1(k.x-s*r)}Q${f1(k.x)},${f1(top)} ${f1(k.x)},${f1(top+r)}V${f1(k.y)}H${f1(ex)}`;
       }
       v.knot.setAttribute('cx',f1(k.x));v.knot.setAttribute('cy',f1(k.y));v.knot.style.opacity=Math.min(c.o,P0.o).toFixed(3);
     }else{
