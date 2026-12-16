@@ -194,8 +194,6 @@ body.card-on #zoom{right:466px}
 .c-facts{display:grid;grid-template-columns:max-content 1fr;gap:10px 22px;margin-top:28px;font-size:14.5px}
 .c-facts dt{color:var(--faint)}
 .c-bio{margin-top:26px;font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.5;color:var(--star)}
-.c-priv{margin-top:26px;padding:18px 20px 20px;border-radius:22px;background:rgba(246,238,223,.06);box-shadow:inset 0 0 0 1px rgba(246,238,223,.1);font-size:14px;color:var(--mist)}
-.c-priv .btn{margin-top:14px}
 #cardBody h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--faint);margin:32px 0 10px}
 .prow{display:flex;align-items:center;gap:14px;width:calc(100% + 20px);margin:0 -10px;padding:9px 10px;border-radius:16px}
 button.prow:hover{background:rgba(246,238,223,.07)}
@@ -260,7 +258,6 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   </div>
   <button class="btn ghost" type="button" data-soon><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M5 15.5 12 5l7 10.5"/></svg><span class="t">How are we related?</span></button>
   <button class="btn fire" type="button" data-soon>Add a person</button>
-  <button class="link" type="button" id="bSign">Sign in</button>
 </header>
 
 <section id="intro">
@@ -310,7 +307,6 @@ const COL={dore:'#62D6A3',guwa:'#FF8C70',bare:'#86B6FF',mbar:'#F4D06F',gouy:'#C9
 const NOBODY={id:null,n:'Not recorded',clan:'unk',aka:[]};
 const who=pid=>P[pid]||NOBODY;   // a partner nobody has recorded yet
 const col=p=>COL[(p||NOBODY).clan];
-let signedIn=false;
 
 /* ---------- sky, fire and the village line ---------- */
 {
@@ -624,7 +620,7 @@ function openCard(key){
 }
 function closeCard(){cardEl.classList.remove('on');document.body.classList.remove('card-on');sel=null;hl=null;applyHL()}
 function renderCard(key){
-  const n=N[key],c=TP.card(n.pid,signedIn),p=c.p;
+  const n=N[key],c=TP.card(n.pid,true),p=c.p;
   cardEl.dataset.key=key;
   let i=0;const r=()=>`rise" style="--i:${i++}`;
   let j=0;const letters=p.n.split(' ').map(w=>`<span class="wd">${[...w].map(ch=>`<span class="l" style="--i:${j++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
@@ -633,8 +629,7 @@ function renderCard(key){
   h+=`<h2 class="c-name${p.n.length>18?' long':''}" aria-label="${esc(p.n)}">${letters}</h2><p class="c-life">${esc(lifeLong(p))}</p>`;
   h+=`<div class="c-acts ${r()}"><button class="btn ghost sm" type="button" data-act="lineage">Show lineage</button><button class="btn ghost sm" type="button" data-soon>How are we related?</button></div>`;
   h+=`<dl class="c-facts ${r()}">${c.rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
-  if(c.priv)h+=`<div class="c-priv ${r()}"><p>${esc(c.privText)}</p><button class="btn fire sm" type="button" data-act="sign">Sign in to see more</button></div>`;
-  else if(c.bio)h+=`<p class="c-bio ${r()}">${esc(c.bio)}</p>`;
+  if(c.bio)h+=`<p class="c-bio ${r()}">${esc(c.bio)}</p>`;
   h+=`<section class="${r()}"><h3>Parents</h3>${c.parents.length?c.parents.map(prow).join(''):`<p class="none">${esc(c.noParents)}</p>`}</section>`;
   h+=`<section class="${r()}"><h3>Partners and children</h3>${c.unions.length?c.unions.map(u=>`<div class="u">${u.partner?prow(u.partner):`<div class="prow">${portrait(null)}<span><span class="nm">Not recorded</span><span class="sub">Add when known</span></span></div>`}<p class="u-when">${esc(u.when)}</p>${u.kids.length?`<div class="kids">${u.kids.map(k=>`<button class="kid" type="button" data-go="${k.id}">${esc(k.n)}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="none">No partner or children recorded yet.</p>'}</section>`;
   h+=`<button class="quiet ${r()}" type="button" data-soon>Suggest a correction</button>`;
@@ -644,7 +639,6 @@ cardBody.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'),act=e.target.closest('[data-act]');
   if(go){const k=keyOf(go.dataset.go);if(k)pick(k);return}
   if(!act)return;
-  if(act.dataset.act==='sign')setSigned(true);
   if(act.dataset.act==='lineage'){
     const n=N[cardEl.dataset.key];(function ex(x){if(x.type==='p'&&x.kids.length)x.open=true;x.kids.forEach(ex)})(n);reveal(n);
     relayout();fitKeys([...lineageKeys(n.key)],{sync:true,minK:.26});
@@ -706,8 +700,6 @@ $$('.search').forEach(box=>{
 let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-soon]'))toast('This direction shows the look only. Adding and relating come later.')});
-function setSigned(v){signedIn=v;$('#bSign').textContent=v?'Sign out':'Sign in';toast(v?'Signed in. Members-only details are now visible.':'Signed out.');if(cardEl.classList.contains('on'))renderCard(cardEl.dataset.key)}
-$('#bSign').onclick=()=>setSigned(!signedIn);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawLand,150);drawGens()});
 });
