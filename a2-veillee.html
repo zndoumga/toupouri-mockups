@@ -118,6 +118,7 @@ body.intro #stage{opacity:0;pointer-events:none}
 #links circle.knot.on{fill:currentColor;filter:drop-shadow(0 0 4px currentColor)}
 #links .dim{opacity:.18}
 #links path.bridge{stroke:var(--star);stroke-width:calc(1.6px*var(--w));stroke-dasharray:calc(5px*var(--w)) calc(6px*var(--w));visibility:hidden;filter:drop-shadow(0 0 4px rgba(246,238,223,.7))}
+#links path.spark.cross{animation-duration:2.2s}
 #links path.bridge.on{visibility:visible;animation:march 1.2s linear infinite}
 @keyframes march{to{stroke-dashoffset:calc(-22px*var(--w))}}
 .un .yr.link{color:var(--fire)}
@@ -342,10 +343,10 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 </aside>
 <div id="toast" role="status"></div>
 
-<script src="data.js?v=20261216c"></script>
-<script src="relate.js?v=20261216c"></script>
-<script src="family.enc.js?v=20261216c"></script>
-<script src="lock.js?v=20261216c"></script>
+<script src="data.js?v=20261216d"></script>
+<script src="relate.js?v=20261216d"></script>
+<script src="family.enc.js?v=20261216d"></script>
+<script src="lock.js?v=20261216d"></script>
 <script>
 (()=>{'use strict';
 const {P,CLANS,esc,life,lifeLong,first}=TP;
@@ -504,13 +505,21 @@ function makeLink(n,delay){
   return [path,null];
 }
 
-bridges.forEach(b=>{b.el=document.createElementNS(SVGNS,'path');b.el.setAttribute('class','bridge');links.appendChild(b.el)});
+let merges=[],pathRoots=null;   // while comparing: people shown once, beside their partner, with their parents' line reaching across
+bridges.forEach(b=>{
+  b.el=document.createElementNS(SVGNS,'path');b.el.setAttribute('class','bridge');links.appendChild(b.el);
+  const up=N[b.a].parent;b.from=up?up.key:null;
+  if(!up)return;
+  const c=col(who(up.pid));
+  b.cross=document.createElementNS(SVGNS,'path');b.cross.setAttribute('class','ln on cross');b.cross.style.stroke=c;b.cross.style.color=c;links.appendChild(b.cross);
+  b.spark=document.createElementNS(SVGNS,'path');b.spark.setAttribute('class','spark cross');b.spark.setAttribute('pathLength','1');links.appendChild(b.spark);
+});
 const cam={x:0,y:0,k:1};let camAnim=null,animT0=0,raf=0;
 const DUR=720,ease=x=>1-Math.pow(1-x,4);
 function relayout(){
-  let fx=0;(only?roots.filter(r=>only.has(r.key)):roots).forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
+  let fx=0;(only?pathRoots:roots).forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
   document.body.classList.toggle('only',!!only);
-  const visible=new Set();(only?roots.filter(r=>only.has(r.key)):roots).forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
+  const visible=new Set();(only?pathRoots:roots).forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
   let order=0;
   visible.forEach(key=>{
     const n=N[key];let v=view.get(key);
@@ -555,6 +564,17 @@ function tick(now){
 }
 const f1=v=>v.toFixed(1);
 function draw(){
+  bridges.forEach(b=>{
+    if(!b.cross)return;
+    const vu=view.get(b.from),vt=view.get(b.b),on=merges.includes(b)&&vu&&vt&&!vu.leaving&&!vt.leaving;
+    b.cross.style.display=b.spark.style.display=on?'':'none';
+    if(!on)return;
+    // from the parents' knot, along the same branch as their other children, into the person's place by their partner
+    const U=vu.cur,kx=U.x-vu.n.side*(SPW/2+KG/2),ky=U.y+PCY+5,cx=vt.cur.x,cy=vt.cur.y-6,bus=U.y+PH+72-vu.n.ord*14,dx=cx-kx,sg=Math.sign(dx)||1,r=Math.max(0,Math.min(4,Math.abs(dx)/2));
+    const d=Math.abs(dx)<1.5?`M${f1(kx)},${f1(ky)}V${f1(cy)}`:`M${f1(kx)},${f1(ky)}V${f1(bus-r)}Q${f1(kx)},${f1(bus)} ${f1(kx+sg*r)},${f1(bus)}H${f1(cx-sg*r)}Q${f1(cx)},${f1(bus)} ${f1(cx)},${f1(bus+r)}V${f1(cy)}`;
+    b.cross.setAttribute('d',d);b.spark.setAttribute('d',d);
+    const o=Math.min(U.o,vt.cur.o).toFixed(3);b.cross.style.opacity=o;b.spark.style.opacity=o;
+  });
   bridges.forEach(b=>{
     const va=view.get(b.a),vb=view.get(b.b);
     if(!va||!vb||va.leaving||vb.leaving){b.el.style.display='none';return}
@@ -671,7 +691,7 @@ function applyHL(){
     if(lon&&!v.spark&&!RM){v.spark=document.createElementNS(SVGNS,'path');v.spark.setAttribute('class','spark');v.spark.setAttribute('pathLength','1');v.spark.setAttribute('d',v.link.getAttribute('d')||'');v.spark.style.animationDelay=`${-Math.random()*2.6}s`;links.appendChild(v.spark)}
     else if(!lon&&v.spark){v.spark.remove();v.spark=null}
   });
-  bridges.forEach(b=>b.el.classList.toggle('on',!!hl&&hl.has(b.a)&&hl.has(b.b)));
+  bridges.forEach(b=>b.el.classList.toggle('on',!merges.includes(b)&&!!hl&&hl.has(b.a)&&hl.has(b.b)));
 }
 function pick(key,opts={}){
   const n=N[key];if(!n)return;
@@ -803,7 +823,7 @@ function relOpen(a){
     renderRel();relRun();
   });
 }
-function relClose(){rel.on=false;rel.a=rel.b=null;relEl.classList.remove('on');document.body.classList.remove('card-on');hl=null;sel=null;if(only){only=null;relayout();fitKeys(allVisible(),{sync:true,minK:.3})}else applyHL()}
+function relClose(){rel.on=false;rel.a=rel.b=null;merges=[];relEl.classList.remove('on');document.body.classList.remove('card-on');hl=null;sel=null;if(only){only=null;relayout();fitKeys(allVisible(),{sync:true,minK:.3})}else applyHL()}
 function relSet(pid){if(!rel.a||rel.a===pid&&!rel.b)rel.a=pid;else rel.b=pid;renderRel();relRun()}
 // the tree nodes to light for a path: each person, the couple each child comes from, and each marriage
 function pathKeys(r){
@@ -818,11 +838,21 @@ function pathKeys(r){
 }
 function relRun(){
   const out=$('#relOut');
-  if(!(rel.a&&rel.b)){relEl.classList.remove('done');out.innerHTML='';hl=rel.a?new Set([keyOf(rel.a)]):null;if(only){only=null;relayout()}else applyHL();return}
+  if(!(rel.a&&rel.b)){relEl.classList.remove('done');out.innerHTML='';hl=rel.a?new Set([keyOf(rel.a)]):null;merges=[];if(only){only=null;relayout()}else applyHL();return}
   relEl.classList.add('done');
   const r=TP.relate(rel.a,rel.b),ks=pathKeys(r);
   // fold the tree down to the path, keeping each person's line back to their family's elder
-  only=new Set();ks.forEach(k=>{for(let x=N[k];x;x=x.parent)only.add(x.key)});
+  const closure=set=>{const o=new Set();set.forEach(k=>{for(let x=N[k];x;x=x.parent)o.add(x.key)});return o};
+  // someone who is both a daughter in one family and a wife in another is shown once, beside her partner;
+  // her parents stay in view only when the path goes through them
+  const first=closure(ks);
+  merges=bridges.filter(b=>b.from&&first.has(b.a)&&first.has(b.b));
+  merges.forEach(b=>{ks.delete(b.a);ks.add(b.b)});
+  only=closure(ks);merges=merges.filter(b=>only.has(b.from));
+  // and her own family is placed on her side of the couple, so her parents' line doesn't cross the other family
+  let rs=roots.filter(r=>only.has(r.key));
+  merges.forEach(b=>{const ra=rs.find(r=>r.fam===N[b.a].fam),rb=rs.find(r=>r.fam===N[b.b].fam);if(!ra||!rb||ra===rb)return;rs=rs.filter(r=>r!==ra);const i=rs.indexOf(rb);rs.splice(N[b.b].side>0?i+1:i,0,ra)});
+  pathRoots=rs;
   hl=ks;sel=null;relayout();
   fitKeys([...only],{sync:true,minK:.3,maxK:.95});
   let i=0;
