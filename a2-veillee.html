@@ -117,6 +117,10 @@ body.intro #stage{opacity:0;pointer-events:none}
 #links path.on{stroke-opacity:1;stroke-width:calc(2.4px*var(--w));filter:drop-shadow(0 0 3px currentColor)}
 #links circle.knot.on{fill:currentColor;filter:drop-shadow(0 0 4px currentColor)}
 #links .dim{opacity:.18}
+#links path.bridge{stroke:var(--star);stroke-width:calc(1.6px*var(--w));stroke-dasharray:calc(5px*var(--w)) calc(6px*var(--w));visibility:hidden;filter:drop-shadow(0 0 4px rgba(246,238,223,.7))}
+#links path.bridge.on{visibility:visible;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:calc(-22px*var(--w))}}
+.un .yr.link{color:var(--fire)}
 #links path.grow{stroke-dasharray:1 1;stroke-dashoffset:1;animation:grow 1.1s var(--ease) forwards}
 @keyframes grow{to{stroke-dashoffset:0}}
 #links path.spark{stroke:#fff;stroke-width:calc(2.6px*var(--w));stroke-dasharray:.05 .95;animation:spark 2.6s linear infinite;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px rgba(255,255,255,.6));opacity:.95}
@@ -124,14 +128,14 @@ body.intro #stage{opacity:0;pointer-events:none}
 
 .node{position:absolute;left:0;top:0;transform-origin:50% 33px}
 .node.p{width:172px}
-.node.u{width:150px}
+.node.u{width:160px}
 .pn,.un{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;transition:opacity .4s}
 .ph{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:500;font-size:23px;letter-spacing:.02em;color:var(--star);
   background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c) 42%,#1C2460) 0%,#121842 72%);
   box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent),0 0 0 6px color-mix(in srgb,var(--c) 12%,transparent),0 0 30px 2px color-mix(in srgb,var(--c) 38%,transparent);
   transition:transform .5s var(--ease),box-shadow .4s}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.un .ph{width:52px;height:52px;margin-top:7px;font-size:18px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--c) 65%,transparent),0 0 0 5px color-mix(in srgb,var(--c) 9%,transparent),0 0 22px 1px color-mix(in srgb,var(--c) 28%,transparent)}
+.un .ph{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 6px color-mix(in srgb,var(--c) 10%,transparent),0 0 26px 2px color-mix(in srgb,var(--c) 30%,transparent)}
 .pn:hover .ph,.un:hover .ph{transform:scale(1.07)}
 .ph.none{background:none;box-shadow:none;outline:1.5px dashed rgba(246,238,223,.4);outline-offset:-1.5px;color:var(--faint);font-family:var(--sans);font-weight:500}
 .un.none .nm{color:var(--faint)}
@@ -148,6 +152,7 @@ body.intro #stage{opacity:0;pointer-events:none}
 .tg:hover{background:var(--star);color:var(--top)}
 .tg svg{width:12px;height:12px;transition:transform .5s var(--ease)}
 .tg[aria-expanded=true] svg{transform:rotate(180deg)}
+body.only .tg,body.only .minis{visibility:hidden}
 .node.sel .ph{transform:scale(1.12);box-shadow:0 0 0 2px var(--c),0 0 0 8px color-mix(in srgb,var(--c) 22%,transparent),0 0 44px 6px color-mix(in srgb,var(--c) 60%,transparent)}
 .node.sel .ph::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid var(--c);animation:ping 2.4s ease-out infinite}
 @keyframes ping{from{transform:scale(.9);opacity:1}to{transform:scale(1.7);opacity:0}}
@@ -167,15 +172,37 @@ body.card-on #zoom{right:466px}
 #toast.on{transform:translate(-50%,0);opacity:1}
 
 /* ---------- person card ---------- */
-#card{position:fixed;z-index:30;top:84px;right:18px;bottom:18px;width:430px;border-radius:30px;display:flex;flex-direction:column;overflow:hidden;
+#card,#relate{position:fixed;z-index:30;top:84px;right:18px;bottom:18px;width:430px;border-radius:30px;display:flex;flex-direction:column;overflow:hidden;
   background:rgba(13,18,54,.82);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(246,238,223,.12),0 40px 80px -30px rgba(0,0,0,.7);
   transform:translateX(calc(100% + 40px));transition:transform .7s var(--ease)}
-#card.on{transform:none}
-#card.noanim{transition:none}
-#cClose{position:absolute;top:18px;right:18px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);box-shadow:inset 0 0 0 1px rgba(246,238,223,.2)}
-#cClose:hover{color:var(--star);box-shadow:inset 0 0 0 1px rgba(246,238,223,.6)}
+#card.on,#relate.on{transform:none}
+#card.noanim,#relate.noanim{transition:none}
+#cClose,#rClose{position:absolute;top:18px;right:18px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);box-shadow:inset 0 0 0 1px rgba(246,238,223,.2)}
+#cClose:hover,#rClose:hover{color:var(--star);box-shadow:inset 0 0 0 1px rgba(246,238,223,.6)}
 .grab{display:none}
-#cardBody{flex:1;overflow:auto;padding:30px 30px 34px;overscroll-behavior:contain}
+#cardBody,#relBody{flex:1;overflow:auto;padding:30px 30px 34px;overscroll-behavior:contain}
+.rel-title{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.01em;padding-right:52px}
+.rel-sub{margin-top:10px;font-size:14px;color:var(--mist)}
+#relSlots{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.slot-tag{font-size:12.5px;color:var(--faint);margin:0 0 6px 8px}
+.slot .search input{height:52px;border-radius:26px}
+.slot.pending .search input{box-shadow:inset 0 0 0 1px rgba(243,162,74,.7)}
+.slot .results{position:absolute}
+.slot-full{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 10px;border-radius:28px;background:rgba(246,238,223,.07);box-shadow:inset 0 0 0 1px rgba(246,238,223,.14);animation:fadeUp .45s var(--ease) both}
+.slot-full .ph,.chain .ph{width:38px;height:38px;font-size:13.5px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--c) 70%,transparent),0 0 14px color-mix(in srgb,var(--c) 30%,transparent)}
+.slot-full .ph.none,.chain .ph.none{box-shadow:none}
+.slot-full .nm{flex:1;min-width:0;font-family:var(--serif);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-full .x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--faint)}
+.slot-full .x:hover{color:var(--star)}
+#relOut:not(:empty){margin-top:26px;padding-top:24px;border-top:1px solid rgba(246,238,223,.12)}
+.rel-head{font-family:var(--serif);font-size:25px;line-height:1.25;animation:fadeUp .6s var(--ease) both}
+.rel-line{margin-top:10px;font-size:14.5px;line-height:1.5;color:var(--mist);animation:fadeUp .6s var(--ease) .08s both}
+#relBody h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--faint);margin:28px 0 12px}
+.chain{list-style:none;padding:0}
+.chain li{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i)*60ms + 120ms)}
+.chain .who{display:flex;align-items:center;gap:12px}
+.chain .who .nm{font-family:var(--serif);font-size:18px;line-height:1.2}
+.chain .step{margin-left:16px;padding:7px 0 7px 26px;border-left:1.5px solid rgba(246,238,223,.28);font-family:var(--serif);font-style:italic;font-size:15px;color:var(--faint)}
 .c-top{display:flex;align-items:flex-end;gap:18px;padding-right:48px}
 .c-top .ph.big{width:104px;height:104px;font-size:36px;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 80%,transparent),0 0 0 9px color-mix(in srgb,var(--c) 13%,transparent),0 0 50px 6px color-mix(in srgb,var(--c) 40%,transparent);animation:pop .9s var(--ease) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -227,6 +254,17 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   #zoom{right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
   #zoom button:not(#zFit){display:none}
   #clans{display:none}
+  #relate{top:auto;left:0;right:0;bottom:0;width:auto;height:min(58vh,560px);border-radius:30px 30px 0 0;transform:translateY(105%)}
+  #relBody{padding:6px 22px calc(30px + env(safe-area-inset-bottom))}
+  .rel-title{font-size:28px}
+  #relate.done .rel-sub{display:none}
+  #relate.done .rel-title{font-size:22px}
+  #relate.done #relSlots{margin-top:14px;gap:6px}
+  #relate.done .slot-tag{display:none}
+  #relate.done .slot-full{height:46px}
+  #relate.done .slot-full .ph{width:32px;height:32px;font-size:12px}
+  #relate.done #relOut{margin-top:16px;padding-top:16px}
+  .rel-head{font-size:21px}
   #card{top:auto;left:0;right:0;bottom:0;width:auto;height:min(84vh,740px);border-radius:30px 30px 0 0;transform:translateY(105%)}
   .grab{display:block;height:24px;flex:none;touch-action:none}
   .grab::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:rgba(246,238,223,.25);margin:10px auto 0}
@@ -234,7 +272,7 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   .c-name{font-size:36px}
   .c-name.long{font-size:31px}
   .c-top .ph.big{width:84px;height:84px;font-size:29px}
-  #cClose{top:22px}
+  #cClose,#rClose{top:22px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -257,7 +295,7 @@ button.prow:hover{background:rgba(246,238,223,.07)}
     <input type="search" placeholder="Search a name, old or new" aria-label="Search a name" autocomplete="off" spellcheck="false">
     <div class="results"></div>
   </div>
-  <button class="btn ghost" type="button" data-soon><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M5 15.5 12 5l7 10.5"/></svg><span class="t">How are we related?</span></button>
+  <button class="btn ghost" type="button" id="bRelate"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M5 15.5 12 5l7 10.5"/></svg><span class="t">How are we related?</span></button>
   <button class="btn fire" type="button" data-soon>Add a person</button>
 </header>
 
@@ -292,9 +330,20 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   <button id="cClose" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div id="cardBody"></div>
 </aside>
+<aside id="relate" aria-label="How are we related?">
+  <div class="grab"></div>
+  <button id="rClose" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="relBody">
+    <h2 class="rel-title">How are we related?</h2>
+    <p class="rel-sub">Choose two people. The path between them lights up in the tree, even across families.</p>
+    <div id="relSlots"></div>
+    <div id="relOut" aria-live="polite"></div>
+  </div>
+</aside>
 <div id="toast" role="status"></div>
 
 <script src="data.js"></script>
+<script src="relate.js"></script>
 <script src="family.enc.js"></script>
 <script src="lock.js"></script>
 <script>
@@ -354,29 +403,60 @@ TP.whenReady(()=>{
 /* =====================================================================
    TREE ENGINE
    ===================================================================== */
-const FAMILIES=[...(P.yaoussou?['yaoussou']:[]),'kolandi'],FAM_GAP=280,N={},roots=[];
-FAMILIES.forEach(id=>{const t=TP.tree(id);Object.assign(N,t.nodes);roots.push(t.root)});
+// built in this order: when a couple belongs to two families, their children are drawn under the first (the husband's side here)
+const BUILD=['yaoussou','maurice','kolandi'].filter(id=>P[id]),SHOW=['maurice','yaoussou','kolandi'].filter(id=>P[id]);
+const FAM_GAP=280,N={},placed=new Set(),rootOf={};
+function grow(pid,parent,gen,fam){
+  const n={key:'p:'+pid,type:'p',pid,parent,gen,kids:[],fam};N[n.key]=n;
+  TP.unionsOf(pid).forEach(u=>{
+    const here=!placed.has(u.id);if(here)placed.add(u.id);
+    const un={key:'u:'+u.id+(here?'':'~'+fam),type:'u',u,pid:u.a===pid?u.b:u.a,parent:n,gen,kids:[],fam,stub:!here};
+    N[un.key]=un;n.kids.push(un);
+    if(here)u.kids.forEach(k=>un.kids.push(grow(k,un,gen+1,fam)));
+  });
+  return n;
+}
+BUILD.forEach(id=>{rootOf[id]=grow(id,null,0,id)});
+// line each family up with the family it married into, so in-laws sit on the same generation row
+{const fixed=new Set([BUILD[0]]);
+ BUILD.slice(1).forEach(f=>{
+   for(const n of Object.values(N)){
+     if(n.fam!==f||n.type!=='p')continue;
+     const other=Object.values(N).find(m=>m.type==='u'&&m.pid===n.pid&&fixed.has(m.fam));
+     if(other){const d=other.gen-n.gen;if(d)Object.values(N).forEach(m=>{if(m.fam===f)m.gen+=d});break}
+   }
+   fixed.add(f);
+ });}
+const roots=SHOW.map(id=>rootOf[id]);
+const famName=f=>P[f].n.split(' ')[0];
+// the same person drawn in two families (a daughter in one, a wife in another): a bridge joins the two
+const bridges=Object.values(N).filter(n=>n.type==='u'&&n.pid&&N['p:'+n.pid]).map(n=>({a:'p:'+n.pid,b:n.key,el:null}));
 const keyOf=pid=>N['p:'+pid]?'p:'+pid:(Object.values(N).find(n=>n.type==='u'&&n.pid===pid)||{}).key;
 // a person sits with their partners in one row; each couple's children hang from a knot between them
-const PW=172,PH=150,SPW=150,SPH=112,POR=66,SPOR=52,PCY=33,KG=48,GAP=26,UGAP=60,GEN_H=PH+126;
+const PW=172,PH=150,SPW=160,SPH=122,POR=66,SPOR=66,PCY=33,KG=48,GAP=26,UGAP=60,GEN_H=PH+126;
 Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='p'?PH:SPH});
 Object.values(N).forEach(n=>{
   if(n.type!=='p')return;
-  const L=Math.floor(n.kids.length/2);   // one partner: on the right; two: one each side; more: alternate outward
+  // one partner: the wife always sits to the right of her husband.
+  // several partners: earliest on the left, then alternating outward, so marriages read left to right in time
+  const one=n.kids.length===1,L=one?(P[n.pid].sex==='f'?1:0):Math.floor(n.kids.length/2);
   n.kids.forEach((u,i)=>{u.ord=i;if(i<L){u.side=-1;u.rank=L-1-i}else{u.side=1;u.rank=i-L}});
 });
 const SAG=0;
-const vis=n=>n.type==='p'?(n.open?n.kids:[]):n.kids;
+let only=null;   // set while comparing two people: the tree shows just the path between them
+const vis=n=>{const ks=n.type==='p'?(n.open||only?n.kids:[]):n.kids;return only?ks.filter(k=>only.has(k.key)):ks};
 function measure(n){
-  if(!n.open||!n.kids.length){n.sw=PW;n.rowOff=0;n.pc=PW/2;return}
-  let x=0;
-  n.kids.filter(u=>u.side<0).forEach(u=>{u.rc=x+SPW/2;x+=SPW;u.rk=x+KG/2;x+=KG});
+  const us=vis(n);
+  if(!us.length){n.sw=PW;n.rowOff=0;n.pc=PW/2;return}
+  // the row: partners shown on the left, the person, partners shown on the right
+  const left=us.filter(u=>u.side<0),right=us.filter(u=>u.side>0);let x=0;
+  left.forEach((u,i)=>{u.vrank=left.length-1-i;u.rc=x+SPW/2;x+=SPW;u.rk=x+KG/2;x+=KG});
   n.pc=x+PW/2;x+=PW;
-  n.kids.filter(u=>u.side>0).forEach(u=>{u.rk=x+KG/2;x+=KG;u.rc=x+SPW/2;x+=SPW});
+  right.forEach((u,i)=>{u.vrank=i;u.rk=x+KG/2;x+=KG;u.rc=x+SPW/2;x+=SPW});
   let minX=0,maxX=x,cursor=null;
-  n.kids.forEach(u=>{   // partners are already in left-to-right order, so their children blocks never cross
-    u.kids.forEach(measure);
-    const bw=u.kids.reduce((s,k,j)=>s+k.sw+(j?GAP:0),0);
+  us.forEach(u=>{   // partners are already in left-to-right order, so their children blocks never cross
+    const ks=vis(u);ks.forEach(measure);
+    const bw=ks.reduce((s,k,j)=>s+k.sw+(j?GAP:0),0);
     if(!bw){u.bl=null;return}
     let L=u.rk-bw/2;if(cursor!==null)L=Math.max(L,cursor+UGAP);
     u.bl=L;cursor=L+bw;minX=Math.min(minX,L);maxX=Math.max(maxX,L+bw);
@@ -385,11 +465,10 @@ function measure(n){
 }
 function place(n,left){
   n.tx=left+n.rowOff+n.pc;n.ty=n.gen*GEN_H;
-  if(!n.open)return;
-  n.kids.forEach(u=>{
+  vis(n).forEach(u=>{
     u.tx=left+n.rowOff+u.rc;u.ty=n.ty;
     if(u.bl===null)return;
-    let x=left+n.rowOff+u.bl;u.kids.forEach(k=>{place(k,x);x+=k.sw+GAP});
+    let x=left+n.rowOff+u.bl;vis(u).forEach(k=>{place(k,x);x+=k.sw+GAP});
   });
 }
 
@@ -409,7 +488,9 @@ function fillEl(n,el){
   }else if(!p){
     el.innerHTML=`<button class="un none" type="button">${portrait(null)}<span class="nm">Not recorded</span><span class="yr">Add when known</span></button>`;
   }else{
-    el.innerHTML=`<button class="un" type="button" style="--c:${col(p)}">${portrait(p)}<span class="nm">${esc(p.n)}</span><span class="yr">${esc(p.clan==='out'?(p.out||'').split(',')[0]:CLANS[p.clan])}</span></button>`;
+    const kids=n.u.kids.length,home=N['p:'+p.id];
+    const sub=n.stub&&kids?`${kids} ${kids>1?'children':'child'}, shown on ${TP.he(p,'his','her')} side`:home?`${famName(home.fam)} family`:(p.clan==='out'?(p.out||'').split(',')[0]:CLANS[p.clan]);
+    el.innerHTML=`<button class="un" type="button" style="--c:${col(p)}">${portrait(p)}<span class="nm">${esc(p.n)}</span><span class="yr${home||n.stub?' link':''}">${esc(sub)}</span></button>`;
   }
 }
 function makeEl(n){const el=document.createElement('div');el.className='node '+n.type;el.dataset.key=n.key;fillEl(n,el);return el}
@@ -423,11 +504,13 @@ function makeLink(n,delay){
   return [path,null];
 }
 
+bridges.forEach(b=>{b.el=document.createElementNS(SVGNS,'path');b.el.setAttribute('class','bridge');links.appendChild(b.el)});
 const cam={x:0,y:0,k:1};let camAnim=null,animT0=0,raf=0;
 const DUR=720,ease=x=>1-Math.pow(1-x,4);
 function relayout(){
-  let fx=0;roots.forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
-  const visible=new Set();roots.forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
+  let fx=0;(only?roots.filter(r=>only.has(r.key)):roots).forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
+  document.body.classList.toggle('only',!!only);
+  const visible=new Set();(only?roots.filter(r=>only.has(r.key)):roots).forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
   let order=0;
   visible.forEach(key=>{
     const n=N[key];let v=view.get(key);
@@ -441,7 +524,7 @@ function relayout(){
       view.set(key,v);world.appendChild(v.el);
     }else{v.delay=0;v.dur=DUR;v.leaving=false;v.el.style.pointerEvents=''}
     v.from={...v.cur};v.to={x:n.tx,y:n.ty,o:1,s:1};
-    v.el.classList.toggle('open',!!n.open);
+    v.el.classList.toggle('open',!!n.open||!!(only&&vis(n).length));
     const tg=v.el.querySelector('.tg');if(tg){tg.setAttribute('aria-expanded',n.open);tg.setAttribute('aria-label',(n.open?'Hide':'Show')+' family')}
   });
   view.forEach((v,key)=>{
@@ -472,6 +555,14 @@ function tick(now){
 }
 const f1=v=>v.toFixed(1);
 function draw(){
+  bridges.forEach(b=>{
+    const va=view.get(b.a),vb=view.get(b.b);
+    if(!va||!vb||va.leaving||vb.leaving){b.el.style.display='none';return}
+    b.el.style.display='';
+    const x1=va.cur.x,y1=va.cur.y-4,x2=vb.cur.x,y2=vb.cur.y-4,y=Math.min(y1,y2)-46,s=Math.sign(x2-x1)||1,r=6;
+    b.el.setAttribute('d',`M${f1(x1)},${f1(y1)}V${f1(y+r)}Q${f1(x1)},${f1(y)} ${f1(x1+s*r)},${f1(y)}H${f1(x2-s*r)}Q${f1(x2)},${f1(y)} ${f1(x2)},${f1(y+r)}V${f1(y2)}`);
+    b.el.style.opacity=Math.min(va.cur.o,vb.cur.o).toFixed(3);
+  });
   view.forEach(v=>{
     const c=v.cur,n=v.n;
     v.el.style.transform=`translate(${f1(c.x-n.w/2)}px,${f1(c.y)}px) scale(${c.s.toFixed(3)})`;
@@ -483,12 +574,12 @@ function draw(){
     if(n.type==='u'){
       // a marriage: people on the same level are joined by straight lines
       const P0=pv.cur,s=n.side,y=c.y+PCY,k=knotOf(c,n),ex=c.x-s*(SPOR/2+5);
-      if(n.rank===0){
+      if(!n.vrank){
         const px=P0.x+s*(POR/2+5);
         d=`M${f1(px)},${f1(y)}H${f1(ex)}`;
       }else{
         // a partner further out: up from the person, across above the row, down onto their knot
-        const ax=P0.x+s*POR*.3,ay=P0.y+7,top=P0.y-14-14*n.rank,r=8;
+        const ax=P0.x+s*POR*.3,ay=P0.y+7,top=P0.y-14-14*n.vrank,r=8;
         d=`M${f1(ax)},${f1(ay)}V${f1(top+r)}Q${f1(ax)},${f1(top)} ${f1(ax+s*r)},${f1(top)}H${f1(k.x-s*r)}Q${f1(k.x)},${f1(top)} ${f1(k.x)},${f1(top+r)}V${f1(k.y)}H${f1(ex)}`;
       }
       v.knot.setAttribute('cx',f1(k.x));v.knot.setAttribute('cy',f1(k.y));v.knot.style.opacity=Math.min(c.o,P0.o).toFixed(3);
@@ -532,8 +623,8 @@ function drawGens(){genEls.forEach((el,d)=>{el.style.transform=`translateY(${(ca
 
 /* ---------- camera ---------- */
 function freeArea(){
-  const W=innerWidth,H=innerHeight,on=cardEl.classList.contains('on');
-  if(isMob())return on?{l:14,r:W-14,t:10,b:H-Math.min(H*.84,740)-6}:{l:14,r:W-14,t:150,b:H-70};
+  const W=innerWidth,H=innerHeight,on=cardEl.classList.contains('on')||rel.on;
+  if(isMob())return on?{l:14,r:W-14,t:10,b:H-(rel.on?Math.min(H*.58,560):Math.min(H*.84,740))-6}:{l:14,r:W-14,t:150,b:H-70};
   return{l:170,r:on?W-470:W-80,t:110,b:H-40};
 }
 function bboxOf(keys){
@@ -580,13 +671,16 @@ function applyHL(){
     if(lon&&!v.spark&&!RM){v.spark=document.createElementNS(SVGNS,'path');v.spark.setAttribute('class','spark');v.spark.setAttribute('pathLength','1');v.spark.setAttribute('d',v.link.getAttribute('d')||'');v.spark.style.animationDelay=`${-Math.random()*2.6}s`;links.appendChild(v.spark)}
     else if(!lon&&v.spark){v.spark.remove();v.spark=null}
   });
+  bridges.forEach(b=>b.el.classList.toggle('on',!!hl&&hl.has(b.a)&&hl.has(b.b)));
 }
 function pick(key,opts={}){
   const n=N[key];if(!n)return;
+  if(rel.on){if(P[n.pid])relSet(n.pid);return}
   if(n.type==='u'&&!P[n.pid]){toast('Not recorded yet. You can add this person once someone knows their name.');return}
   let changed=reveal(n);
   if(opts.fromSearch&&n.type==='p'&&n.kids.length&&!n.open){n.open=true;changed=true}
   sel=key;hl=lineageKeys(key);
+  Object.values(N).forEach(m=>{if(m.pid===n.pid&&m.key!==key){hl.add(m.key);if(reveal(m))changed=true}});
   if(changed)relayout();else applyHL();
   openCard(key);
   if(opts.fromSearch)fitKeys([...hl],{sync:changed,focus:n});else focusNode(n,changed);
@@ -594,7 +688,7 @@ function pick(key,opts={}){
 
 /* ---------- the constellation forms ---------- */
 function form(then){
-  ['p:yaoussou','p:fanta','p:kolandi'].forEach(k=>{if(N[k])N[k].open=true});relayout();
+  ['p:yaoussou','p:fanta','p:maurice','p:kolandi'].forEach(k=>{if(N[k])N[k].open=true});relayout();
   if(N['p:yaoussou'])fitKeys(['p:yaoussou','u:uy1','p:fanta','u:ug1','p:bosaa','p:gorba','p:ndoumga','p:baoga'],{instant:true,focus:N['p:fanta'],maxK:.95});
   else fitKeys(allVisible(),{instant:true,focus:N['p:kolandi']});
   const W=innerWidth,H=innerHeight;
@@ -628,7 +722,7 @@ function renderCard(key){
   const prow=q=>`<button class="prow" type="button" data-go="${q.id}">${portrait(q)}<span><span class="nm">${esc(q.n)}</span><span class="sub">${esc(q.clan==='out'?(q.out||''):life(q))}</span></span></button>`;
   let h=`<div class="c-top">${portrait(p,'big')}<button class="addph" type="button" data-soon><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add a photo</button></div><p class="c-clan">${esc(c.place)}</p>`;
   h+=`<h2 class="c-name${p.n.length>18?' long':''}" aria-label="${esc(p.n)}">${letters}</h2><p class="c-life">${esc(lifeLong(p))}</p>`;
-  h+=`<div class="c-acts ${r()}"><button class="btn ghost sm" type="button" data-act="lineage">Show lineage</button><button class="btn ghost sm" type="button" data-soon>How are we related?</button></div>`;
+  h+=`<div class="c-acts ${r()}"><button class="btn ghost sm" type="button" data-act="lineage">Show lineage</button><button class="btn ghost sm" type="button" data-act="relate">How are we related?</button></div>`;
   h+=`<dl class="c-facts ${r()}">${c.rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
   if(c.bio)h+=`<p class="c-bio ${r()}">${esc(c.bio)}</p>`;
   h+=`<section class="${r()}"><h3>Parents</h3>${c.parents.length?c.parents.map(prow).join(''):`<p class="none">${esc(c.noParents)}</p>`}</section>`;
@@ -640,6 +734,7 @@ cardBody.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'),act=e.target.closest('[data-act]');
   if(go){const k=keyOf(go.dataset.go);if(k)pick(k);return}
   if(!act)return;
+  if(act.dataset.act==='relate'){const id=N[cardEl.dataset.key].pid;relOpen(id);return}
   if(act.dataset.act==='lineage'){
     const n=N[cardEl.dataset.key];(function ex(x){if(x.type==='p'&&x.kids.length)x.open=true;x.kids.forEach(ex)})(n);reveal(n);
     relayout();fitKeys([...lineageKeys(n.key)],{sync:true,minK:.26});
@@ -668,7 +763,7 @@ addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.012:.0017)))},{passive:false});
 stage.addEventListener('click',e=>{
   if(moved){moved=false;return}
-  const node=e.target.closest('.node');if(!node){closeCard();return}
+  const node=e.target.closest('.node');if(!node){if(!rel.on)closeCard();return}
   const n=N[node.dataset.key];
   if(e.target.closest('.tg')||e.target.closest('.minis'))toggleNode(n);else if(e.target.closest('.pn,.un'))pick(n.key);
 });
@@ -677,7 +772,7 @@ stage.addEventListener('scroll',()=>{stage.scrollLeft=0;stage.scrollTop=0});
 $('#zIn').onclick=()=>zoomBy(1.3);$('#zOut').onclick=()=>zoomBy(1/1.3);$('#zFit').onclick=()=>fitKeys(allVisible(),{minK:.26});
 
 /* ---------- search ---------- */
-$$('.search').forEach(box=>{
+function bindSearch(box,onChoose){
   const q=$('input',box),res=$('.results',box);let act=-1;
   const render=()=>{
     const v=q.value.trim(),ms=TP.search(v);act=-1;
@@ -685,7 +780,7 @@ $$('.search').forEach(box=>{
     res.innerHTML=ms.length?ms.map(m=>`<button class="res" type="button" data-pid="${m.p.id}">${portrait(m.p)}<span><span class="nm">${esc(m.p.n)}</span><span class="sub">${esc([m.via,life(m.p),m.p.vil].filter(Boolean).join(', '))}</span></span></button>`).join(''):`<p class="res-none">Nobody called “${esc(v)}” in the tree yet.</p>`;
     res.classList.add('on');
   };
-  const choose=pid=>{q.value='';q.blur();res.classList.remove('on');explore(()=>{const k=keyOf(pid);if(k)pick(k,{fromSearch:true})})};
+  const choose=pid=>{q.value='';q.blur();res.classList.remove('on');onChoose(pid)};
   q.addEventListener('input',render);q.addEventListener('focus',render);
   q.addEventListener('blur',()=>setTimeout(()=>res.classList.remove('on'),150));
   q.addEventListener('keydown',e=>{
@@ -695,13 +790,72 @@ $$('.search').forEach(box=>{
     else if(e.key==='Escape')q.blur();
   });
   res.addEventListener('pointerdown',e=>{const r=e.target.closest('.res');if(r){e.preventDefault();choose(r.dataset.pid)}});
-});
+}
+$$('.search').forEach(box=>bindSearch(box,pid=>{if(rel.on){relSet(pid);return}explore(()=>{const k=keyOf(pid);if(k)pick(k,{fromSearch:true})})}));
+
+/* ---------- how are we related? ---------- */
+const relEl=$('#relate'),relBody=$('#relBody'),rel={on:false,a:null,b:null};
+function relOpen(a){
+  explore(()=>{
+    if(cardEl.classList.contains('on'))closeCard();
+    rel.on=true;rel.a=a||null;rel.b=null;
+    relEl.classList.add('on');document.body.classList.add('card-on');
+    renderRel();relRun();
+  });
+}
+function relClose(){rel.on=false;rel.a=rel.b=null;relEl.classList.remove('on');document.body.classList.remove('card-on');hl=null;sel=null;if(only){only=null;relayout();fitKeys(allVisible(),{sync:true,minK:.3})}else applyHL()}
+function relSet(pid){if(!rel.a||rel.a===pid&&!rel.b)rel.a=pid;else rel.b=pid;renderRel();relRun()}
+// the tree nodes to light for a path: each person, the couple each child comes from, and each marriage
+function pathKeys(r){
+  const ks=new Set();
+  r.chain.forEach(id=>{const k=keyOf(id);if(k)ks.add(k)});
+  r.edges.forEach((t,i)=>{
+    const x=r.chain[i],y=r.chain[i+1];
+    if(t==='p'||t==='c'){const c=N['p:'+(t==='p'?x:y)];if(c){ks.add(c.key);if(c.parent){ks.add(c.parent.key);ks.add(c.parent.parent.key)}}}
+    else{const u=TP.unionOf(x,y),n=u&&N['u:'+u.id];if(n){ks.add(n.key);ks.add(n.parent.key)}}
+  });
+  return ks;
+}
+function relRun(){
+  const out=$('#relOut');
+  if(!(rel.a&&rel.b)){relEl.classList.remove('done');out.innerHTML='';hl=rel.a?new Set([keyOf(rel.a)]):null;if(only){only=null;relayout()}else applyHL();return}
+  relEl.classList.add('done');
+  const r=TP.relate(rel.a,rel.b),ks=pathKeys(r);
+  // fold the tree down to the path, keeping each person's line back to their family's elder
+  only=new Set();ks.forEach(k=>{for(let x=N[k];x;x=x.parent)only.add(x.key)});
+  hl=ks;sel=null;relayout();
+  fitKeys([...only],{sync:true,minK:.3,maxK:.95});
+  let i=0;
+  const person=id=>`<li class="who" style="--i:${i++}">${portrait(P[id])}<span class="nm">${esc(P[id].n)}</span></li>`;
+  out.innerHTML=`<p class="rel-head">${esc(r.head)}</p>${r.lines.map(l=>`<p class="rel-line">${esc(l)}</p>`).join('')}`+
+    (r.chain.length>1&&r.kind!=='none'?`<h3>The path</h3><ol class="chain">${r.chain.map((id,j)=>(j?`<li class="step" style="--i:${i++}">${esc(TP.stepLabel(r.chain[j-1],id,r.edges[j-1]))}</li>`:'')+person(id)).join('')}</ol>`:'');
+  relBody.scrollTop=0;
+}
+function renderRel(){
+  const slot=(k,label)=>{
+    const id=rel[k];
+    if(id)return `<div class="slot"><p class="slot-tag">${label}</p><div class="slot-full">${portrait(P[id])}<span class="nm">${esc(P[id].n)}</span><button class="x" type="button" data-clear="${k}" aria-label="Remove">${'<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button></div></div>`;
+    const waiting=k==='a'||rel.a;
+    return `<div class="slot${waiting?' pending':''}" data-slot="${k}"><p class="slot-tag">${label}</p><div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="${waiting?'Tap someone in the tree, or type a name':'Then choose a second person'}" aria-label="${label}" autocomplete="off" spellcheck="false"><div class="results"></div></div></div>`;
+  };
+  $('#relSlots').innerHTML=slot('a','First person')+slot('b','Second person');
+  $$('#relSlots .search').forEach(box=>{const k=box.parentElement.dataset.slot;bindSearch(box,pid=>{rel[k]=pid;renderRel();relRun()})});
+}
+$('#relSlots').addEventListener('click',e=>{const c=e.target.closest('[data-clear]');if(!c)return;if(c.dataset.clear==='a'){rel.a=rel.b;rel.b=null}else rel.b=null;renderRel();relRun()});
+$('#relOut').addEventListener('click',e=>{const w=e.target.closest('.who');if(!w)return});
+$('#rClose').onclick=relClose;
+$('#bRelate').onclick=()=>{if(rel.on)relClose();else relOpen(cardEl.classList.contains('on')?N[cardEl.dataset.key].pid:null)};
+let rsheet=null;
+relEl.addEventListener('pointerdown',e=>{if(!isMob()||!e.target.closest('.grab'))return;rsheet={y:e.clientY,dy:0};relEl.classList.add('noanim');relEl.setPointerCapture(e.pointerId)});
+relEl.addEventListener('pointermove',e=>{if(!rsheet)return;rsheet.dy=Math.max(0,e.clientY-rsheet.y);relEl.style.transform=`translateY(${rsheet.dy}px)`});
+const endR=()=>{if(!rsheet)return;const dy=rsheet.dy;rsheet=null;relEl.classList.remove('noanim');relEl.style.transform='';if(dy>90)relClose()};
+relEl.addEventListener('pointerup',endR);relEl.addEventListener('pointercancel',endR);
 
 /* ---------- misc ---------- */
 let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
-document.addEventListener('click',e=>{if(e.target.closest('[data-soon]'))toast('This direction shows the look only. Adding and relating come later.')});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-soon]'))toast('Not in this mockup yet.')});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(rel.on)relClose();else closeCard()});
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawLand,150);drawGens()});
 });
 })();
