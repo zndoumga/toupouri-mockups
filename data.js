@@ -92,7 +92,7 @@ window.TP = (() => {
   const he = (p, m, f) => (p.sex === 'm' ? m : f);
   const life = p => (p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `born ${p.ba ? 'c. ' : ''}${p.b}`);
   const lifeLong = p => (p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `Born ${p.ba ? 'around' : 'in'} ${p.b}`);
-  const origin = p => (p.clan === 'out' ? (p.out || 'Not Toupouri') : `${CLANS[p.clan]}, ${p.vil}`);
+  const origin = p => (p.clan === 'out' ? (p.out || 'Not Toupouri') : p.clan === 'unk' ? CLANS.unk : p.vil ? `${CLANS[p.clan]}, ${p.vil}` : CLANS[p.clan]);
   const initials = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2); };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -100,6 +100,7 @@ window.TP = (() => {
   const partnerIn = (u, id) => P[u.a === id ? u.b : u.a] || null;
   const parentUnion = id => U.find(u => u.kids.includes(id)) || null;
   function when(u) {
+    if (!u.from && u.end === 'death') { const dead = [P[u.a], P[u.b]].find(q => q && q.d === u.to); return dead ? `Until ${first(dead)}’s death in ${u.to}` : 'Dates not recorded'; }
     if (!u.from) return 'Dates not recorded';
     if (u.end === 'sep') return `${u.from} to ${u.to}, then separated`;
     if (u.end === 'death') { const dead = [P[u.a], P[u.b]].find(q => q && q.d === u.to) || P[u.a]; return `${u.from} to ${u.to}, until ${first(dead)}’s death`; }
@@ -128,7 +129,7 @@ window.TP = (() => {
   }
 
   /* ---------- search: any name, old or new, accents optional ---------- */
-  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’ʼ`]/g, '').toLowerCase().trim();
   function lev(a, b) {
     if (Math.abs(a.length - b.length) > 2) return 9;
     let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -168,12 +169,14 @@ window.TP = (() => {
     if (p.bn) rows.push(['Birth name', p.bn]);
     if (p.bapt) rows.push(['Baptism name', p.bapt]);
     if (p.aka.length) rows.push(['Also called', p.aka.join(', ')]);
+    if (p.twin && P[p.twin]) rows.push(['Twin of', P[p.twin].n]);
     const pu = parentUnion(id);
     const parents = pu ? [P[pu.a], P[pu.b]].filter(Boolean).sort(a => (a.sex === 'm' ? -1 : 1)) : [];
     const unions = unionsOf(id).map(u => ({ u, partner: partnerIn(u, id), when: when(u), kids: u.kids.map(k => P[k]) }));
     return {
       p, rows, parents, unions, priv,
-      clan: p.clan === 'out' ? null : CLANS[p.clan], village: p.clan === 'out' ? null : p.vil, outside: p.clan === 'out' ? p.out : null,
+      clan: p.clan === 'out' || p.clan === 'unk' ? null : CLANS[p.clan], village: p.clan === 'out' ? null : p.vil, outside: p.clan === 'out' ? p.out : null,
+      place: p.clan === 'out' ? (p.out || '') : p.clan === 'unk' ? CLANS.unk : `Clan ${CLANS[p.clan]}${p.vil ? `, from ${p.vil}` : ''}`,
       bio: priv ? null : p.bio || null,
       privText: `${first(p)} is living, so the rest is for members only: where ${he(p, 'he', 'she')} lives, ${he(p, 'his', 'her')} work and ${he(p, 'his', 'her')} story.`,
       noParents: `${he(p, 'His', 'Her')} own family line is not in the tree yet.`,

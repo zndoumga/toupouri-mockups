@@ -48,6 +48,17 @@ svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .hero-find{display:flex;gap:10px;margin-top:34px;width:min(620px,100%);animation:fadeUp 1s var(--ease) 1s both}
 .hero-find .search{flex:1}
 body:not(.intro) #intro{opacity:0;transform:translateY(-8vh);pointer-events:none}
+.lock{display:none;flex-direction:column;align-items:center;gap:12px;margin-top:34px;width:min(560px,100%);animation:fadeUp 1s var(--ease) 1s both}
+body.locked .lock{display:flex}
+body.locked .hero-find{display:none}
+body.unlocking .lock{opacity:.5;pointer-events:none}
+.lock>p{font-size:15px;color:var(--mist)}
+.lock-row{display:flex;gap:10px;width:100%}
+.lock input{flex:1;min-width:0;height:58px;border:0;outline:0;border-radius:29px;padding:0 24px;background:rgba(8,11,38,.55);box-shadow:inset 0 0 0 1px rgba(246,238,223,.2);font-size:16px;color:var(--star)}
+.lock input:focus{box-shadow:inset 0 0 0 1px var(--fire)}
+.lock input::placeholder{color:var(--faint)}
+.lock-err{min-height:1.2em;font-size:14px;color:#FFB08A}
+@media (max-width:860px){.lock .btn.lg{padding:0 22px}body.locked #intro>p{display:none}body.locked #intro{padding-bottom:18vh}.lock{margin-top:26px}}
 body:not(.intro) #land{transform:translateY(102%)}
 body:not(.intro) #fire{transform:translate(-50%,18vh);opacity:.7}
 
@@ -122,13 +133,16 @@ body.intro #stage{opacity:0;pointer-events:none}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .un .ph{width:52px;height:52px;margin-top:7px;font-size:18px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--c) 65%,transparent),0 0 0 5px color-mix(in srgb,var(--c) 9%,transparent),0 0 22px 1px color-mix(in srgb,var(--c) 28%,transparent)}
 .pn:hover .ph,.un:hover .ph{transform:scale(1.07)}
+.ph.none{background:none;box-shadow:none;outline:1.5px dashed rgba(246,238,223,.4);outline-offset:-1.5px;color:var(--faint);font-family:var(--sans);font-weight:500}
+.un.none .nm{color:var(--faint)}
+.minis i.none{background:#151C48;box-shadow:none;outline:1.2px dashed rgba(246,238,223,.5);outline-offset:-1.2px;color:var(--faint)}
 .minis{position:absolute;left:50px;top:41px;display:flex;transition:opacity .35s,transform .45s var(--ease)}
 .minis i{position:relative;z-index:var(--z);width:26px;height:26px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--sans);font-weight:700;font-size:9.5px;color:var(--star);background:#151C48;box-shadow:0 0 0 1.5px var(--c),0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
 .minis i:first-child{margin-left:0}
 .node.open .minis{opacity:0;transform:translateX(18px) scale(.6);pointer-events:none}
-.pn .nm{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.1;margin-top:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.pn .nm{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.12;margin-top:13px;max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 .pn .yr{font-size:12.5px;color:var(--faint);margin-top:4px}
-.un .nm{font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.1;margin-top:13px;color:var(--mist);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px}
+.un .nm{font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.12;margin-top:13px;color:var(--mist);max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 .un .yr{font-size:11.5px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tg{display:flex;align-items:center;gap:4px;height:24px;margin:9px auto 0;padding:0 10px 0 8px;border-radius:12px;font-size:12px;font-weight:600;color:var(--mist);box-shadow:inset 0 0 0 1px rgba(246,238,223,.22);transition:background .25s,color .25s,opacity .4s}
 .tg:hover{background:var(--star);color:var(--top)}
@@ -171,7 +185,8 @@ body.card-on #zoom{right:466px}
 .c-clan{font-size:13px;color:var(--mist);margin-top:22px;animation:fadeUp .6s var(--ease) .2s both}
 .c-name{font-family:var(--serif);font-weight:500;font-size:46px;line-height:1;letter-spacing:-.015em;margin-top:10px}
 .c-name .l{display:inline-block;animation:letterUp .9s var(--ease) both;animation-delay:calc(var(--i)*22ms + 140ms)}
-.c-name .sp{display:inline-block;width:.24em}
+.c-name .wd{display:inline-block;white-space:nowrap}
+.c-name.long{font-size:38px;line-height:1.05}
 @keyframes letterUp{from{opacity:0;transform:translateY(.5em) rotate(4deg)}}
 .c-life{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--mist);margin-top:10px;animation:fadeUp .7s var(--ease) .3s both}
 .rise{animation:fadeUp .7s var(--ease) both;animation-delay:calc(var(--i)*60ms + 360ms)}
@@ -218,13 +233,14 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   .grab::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:rgba(246,238,223,.25);margin:10px auto 0}
   #cardBody{padding:6px 22px calc(30px + env(safe-area-inset-bottom))}
   .c-name{font-size:36px}
+  .c-name.long{font-size:31px}
   .c-top .ph.big{width:84px;height:84px;font-size:29px}
   #cClose{top:22px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body class="intro">
+<body class="intro locked">
 
 <div id="sky" aria-hidden="true"></div>
 <div id="fire" aria-hidden="true"></div>
@@ -250,6 +266,12 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 <section id="intro">
   <h1 id="h1">Find the people you come from.</h1>
   <p>A shared family tree for Toupouri families. Search any name, even an old one, and follow the line up to the elders and down to the youngest.</p>
+  <form class="lock" id="lock" autocomplete="off">
+    <p>Your family’s part of the tree is private. Enter the family password to see it.</p>
+    <div class="lock-row"><input type="password" id="lockPass" placeholder="Family password" aria-label="Family password" autocomplete="current-password"><button class="btn fire lg" type="submit">Unlock</button></div>
+    <p class="lock-err" id="lockErr" aria-live="polite"></p>
+    <button type="button" class="link" id="lockSkip">Continue with the sample family only</button>
+  </form>
   <div class="hero-find">
     <div class="search" role="search">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -275,6 +297,8 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 <div id="toast" role="status"></div>
 
 <script src="data.js"></script>
+<script src="family.enc.js"></script>
+<script src="lock.js"></script>
 <script>
 (()=>{'use strict';
 const {P,CLANS,esc,life,lifeLong,first}=TP;
@@ -282,8 +306,10 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMob=()=>innerWidth<=860;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const COL={dore:'#62D6A3',guwa:'#FF8C70',bare:'#86B6FF',mbar:'#F4D06F',gouy:'#C9A2FF',out:'#B3B8D4'};
-const col=p=>COL[p.clan];
+const COL={dore:'#62D6A3',guwa:'#FF8C70',bare:'#86B6FF',mbar:'#F4D06F',gouy:'#C9A2FF',out:'#B3B8D4',unk:'#8E95BD'};
+const NOBODY={id:null,n:'Not recorded',clan:'unk',aka:[]};
+const who=pid=>P[pid]||NOBODY;   // a partner nobody has recorded yet
+const col=p=>COL[(p||NOBODY).clan];
 let signedIn=false;
 
 /* ---------- sky, fire and the village line ---------- */
@@ -326,10 +352,14 @@ $('#clans').innerHTML=Object.entries(CLANS).map(([k,n])=>`<span style="--c:${COL
 // headline words rise one after another
 {const h=$('#h1');h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ')}
 
+// the scenery above runs straight away; the tree waits until the family is unlocked or skipped
+TP.whenReady(()=>{
 /* =====================================================================
    TREE ENGINE
    ===================================================================== */
-const T=TP.tree('kolandi'),N=T.nodes,root=T.root;
+const FAMILIES=[...(P.yaoussou?['yaoussou']:[]),'kolandi'],FAM_GAP=280,N={},roots=[];
+FAMILIES.forEach(id=>{const t=TP.tree(id);Object.assign(N,t.nodes);roots.push(t.root)});
+const keyOf=pid=>N['p:'+pid]?'p:'+pid:(Object.values(N).find(n=>n.type==='u'&&n.pid===pid)||{}).key;
 // a person sits with their partners in one row; each couple's children hang from a knot between them
 const PW=172,PH=150,SPW=150,SPH=112,POR=66,SPOR=52,PCY=33,KG=48,GAP=26,UGAP=60,GEN_H=PH+126;
 Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='p'?PH:SPH});
@@ -370,15 +400,17 @@ const stage=$('#stage'),world=$('#world'),links=$('#links'),gensEl=$('#gens'),ca
 const view=new Map();let sel=null,hl=null;
 const chev='<svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
 const SVGNS='http://www.w3.org/2000/svg';
-const portrait=(p,cls='')=>`<span class="ph ${cls}" style="--c:${col(p)}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(TP.initials(p.n))}</span>`;
-const lineCol=n=>COL[P[(n.type==='u'?n:n.parent).pid].clan];   // a line takes the colour of the partner it comes through
+const portrait=(p,cls='')=>!p||!p.id?`<span class="ph none ${cls}">?</span>`:`<span class="ph ${cls}" style="--c:${col(p)}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(TP.initials(p.n))}</span>`;
+const lineCol=n=>col(who((n.type==='u'?n:n.parent).pid));   // a line takes the colour of the partner it comes through
 function fillEl(n,el){
   const p=P[n.pid];
   if(n.type==='p'){
     const kc=n.kids.reduce((s,u)=>s+u.kids.length,0);
-    const minis=n.kids.length?`<span class="minis" aria-hidden="true">${n.kids.slice(0,3).map((u,i)=>{const q=P[u.pid];return `<i style="--c:${col(q)};--z:${3-i}">${esc(TP.initials(q.n))}</i>`}).join('')}</span>`:'';
+    const minis=n.kids.length?`<span class="minis" aria-hidden="true">${n.kids.slice(0,3).map((u,i)=>{const q=P[u.pid];return q?`<i style="--c:${col(q)};--z:${3-i}">${esc(TP.initials(q.n))}</i>`:`<i class="none" style="--z:${3-i}">?</i>`}).join('')}</span>`:'';
     el.innerHTML=`<button class="pn" type="button" style="--c:${col(p)}"><span class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(TP.initials(p.n))}${minis}</span><span class="nm">${esc(p.n)}</span><span class="yr">${life(p)}</span></button>`+
       (n.kids.length?`<button class="tg" type="button" aria-expanded="${n.open}" aria-label="${n.open?'Hide':'Show'} family">${chev}${kc?kc:'partner'}</button>`:'');
+  }else if(!p){
+    el.innerHTML=`<button class="un none" type="button">${portrait(null)}<span class="nm">Not recorded</span><span class="yr">Add when known</span></button>`;
   }else{
     el.innerHTML=`<button class="un" type="button" style="--c:${col(p)}">${portrait(p)}<span class="nm">${esc(p.n)}</span><span class="yr">${esc(p.clan==='out'?(p.out||'').split(',')[0]:CLANS[p.clan])}</span></button>`;
   }
@@ -397,8 +429,8 @@ function makeLink(n,delay){
 const cam={x:0,y:0,k:1};let camAnim=null,animT0=0,raf=0;
 const DUR=720,ease=x=>1-Math.pow(1-x,4);
 function relayout(){
-  measure(root);place(root,0);
-  const visible=new Set();(function walk(n){visible.add(n.key);vis(n).forEach(walk)})(root);
+  let fx=0;roots.forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
+  const visible=new Set();roots.forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
   let order=0;
   visible.forEach(key=>{
     const n=N[key];let v=view.get(key);
@@ -489,8 +521,8 @@ function syncGens(){
   let max=0;view.forEach(v=>{if(!v.leaving)max=Math.max(max,v.n.gen)});
   for(let d=0;d<=max;d++){
     if(!genEls[d]){genEls[d]=document.createElement('div');genEls[d].className='gen';gensEl.appendChild(genEls[d])}
-    const ys=genYears[d];
-    genEls[d].innerHTML=`<span><b>${ord(d)} generation</b><em>${Math.min(...ys)===Math.max(...ys)?`born around ${ys[0]}`:`born ${Math.min(...ys)} to ${Math.max(...ys)}`}</em><i>${d+1}</i></span>`;
+    const ys=[];view.forEach(v=>{if(!v.leaving&&v.n.type==='p'&&v.n.gen===d)ys.push(P[v.n.pid].b)});if(!ys.length)ys.push(...genYears[d]);
+    genEls[d].innerHTML=`<span><b>${ord(d)} generation</b><em>${Math.min(...ys)===Math.max(...ys)?`born around ${ys[0]}`:Math.max(...ys)-Math.min(...ys)>40?'':`born ${Math.min(...ys)} to ${Math.max(...ys)}`}</em><i>${d+1}</i></span>`;
     genEls[d].style.opacity=1;
   }
   for(let d=max+1;d<genEls.length;d++)genEls[d].style.opacity=0;
@@ -551,6 +583,7 @@ function applyHL(){
 }
 function pick(key,opts={}){
   const n=N[key];if(!n)return;
+  if(n.type==='u'&&!P[n.pid]){toast('Not recorded yet. You can add this person once someone knows their name.');return}
   let changed=reveal(n);
   if(opts.fromSearch&&n.type==='p'&&n.kids.length&&!n.open){n.open=true;changed=true}
   sel=key;hl=lineageKeys(key);
@@ -561,8 +594,9 @@ function pick(key,opts={}){
 
 /* ---------- the constellation forms ---------- */
 function form(then){
-  root.open=true;relayout();
-  fitKeys(allVisible(),{instant:true,focus:root});
+  ['p:yaoussou','p:fanta','p:kolandi'].forEach(k=>{if(N[k])N[k].open=true});relayout();
+  if(N['p:yaoussou'])fitKeys(['p:yaoussou','u:uy1','p:fanta','u:ug1','p:bosaa','p:gorba','p:ndoumga','p:baoga'],{instant:true,focus:N['p:fanta'],maxK:.95});
+  else fitKeys(allVisible(),{instant:true,focus:N['p:kolandi']});
   const W=innerWidth,H=innerHeight;
   view.forEach(v=>{
     const sx=W*(.08+Math.random()*.84),sy=H*(.12+Math.random()*.7);
@@ -590,22 +624,22 @@ function renderCard(key){
   const n=N[key],c=TP.card(n.pid,signedIn),p=c.p;
   cardEl.dataset.key=key;
   let i=0;const r=()=>`rise" style="--i:${i++}`;
-  const letters=[...p.n].map((ch,j)=>ch===' '?'<span class="sp"></span>':`<span class="l" style="--i:${j}">${esc(ch)}</span>`).join('');
+  let j=0;const letters=p.n.split(' ').map(w=>`<span class="wd">${[...w].map(ch=>`<span class="l" style="--i:${j++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
   const prow=q=>`<button class="prow" type="button" data-go="${q.id}">${portrait(q)}<span><span class="nm">${esc(q.n)}</span><span class="sub">${esc(q.clan==='out'?(q.out||''):life(q))}</span></span></button>`;
-  let h=`<div class="c-top">${portrait(p,'big')}<button class="addph" type="button" data-soon><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add a photo</button></div><p class="c-clan">${esc(c.clan?`Clan ${c.clan}, from ${c.village}`:c.outside||'')}</p>`;
-  h+=`<h2 class="c-name" aria-label="${esc(p.n)}">${letters}</h2><p class="c-life">${esc(lifeLong(p))}</p>`;
+  let h=`<div class="c-top">${portrait(p,'big')}<button class="addph" type="button" data-soon><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add a photo</button></div><p class="c-clan">${esc(c.place)}</p>`;
+  h+=`<h2 class="c-name${p.n.length>18?' long':''}" aria-label="${esc(p.n)}">${letters}</h2><p class="c-life">${esc(lifeLong(p))}</p>`;
   h+=`<div class="c-acts ${r()}"><button class="btn ghost sm" type="button" data-act="lineage">Show lineage</button><button class="btn ghost sm" type="button" data-soon>How are we related?</button></div>`;
   h+=`<dl class="c-facts ${r()}">${c.rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
   if(c.priv)h+=`<div class="c-priv ${r()}"><p>${esc(c.privText)}</p><button class="btn fire sm" type="button" data-act="sign">Sign in to see more</button></div>`;
   else if(c.bio)h+=`<p class="c-bio ${r()}">${esc(c.bio)}</p>`;
   h+=`<section class="${r()}"><h3>Parents</h3>${c.parents.length?c.parents.map(prow).join(''):`<p class="none">${esc(c.noParents)}</p>`}</section>`;
-  h+=`<section class="${r()}"><h3>Partners and children</h3>${c.unions.length?c.unions.map(u=>`<div class="u">${u.partner?prow(u.partner):''}<p class="u-when">${esc(u.when)}</p>${u.kids.length?`<div class="kids">${u.kids.map(k=>`<button class="kid" type="button" data-go="${k.id}">${esc(k.n)}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="none">No partner or children recorded yet.</p>'}</section>`;
+  h+=`<section class="${r()}"><h3>Partners and children</h3>${c.unions.length?c.unions.map(u=>`<div class="u">${u.partner?prow(u.partner):`<div class="prow">${portrait(null)}<span><span class="nm">Not recorded</span><span class="sub">Add when known</span></span></div>`}<p class="u-when">${esc(u.when)}</p>${u.kids.length?`<div class="kids">${u.kids.map(k=>`<button class="kid" type="button" data-go="${k.id}">${esc(k.n)}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="none">No partner or children recorded yet.</p>'}</section>`;
   h+=`<button class="quiet ${r()}" type="button" data-soon>Suggest a correction</button>`;
   cardBody.innerHTML=h;
 }
 cardBody.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'),act=e.target.closest('[data-act]');
-  if(go){const k=T.keyOf(go.dataset.go);if(k)pick(k);return}
+  if(go){const k=keyOf(go.dataset.go);if(k)pick(k);return}
   if(!act)return;
   if(act.dataset.act==='sign')setSigned(true);
   if(act.dataset.act==='lineage'){
@@ -653,7 +687,7 @@ $$('.search').forEach(box=>{
     res.innerHTML=ms.length?ms.map(m=>`<button class="res" type="button" data-pid="${m.p.id}">${portrait(m.p)}<span><span class="nm">${esc(m.p.n)}</span><span class="sub">${esc([m.via,life(m.p),m.p.vil].filter(Boolean).join(', '))}</span></span></button>`).join(''):`<p class="res-none">Nobody called “${esc(v)}” in the tree yet.</p>`;
     res.classList.add('on');
   };
-  const choose=pid=>{q.value='';q.blur();res.classList.remove('on');explore(()=>{const k=T.keyOf(pid);if(k)pick(k,{fromSearch:true})})};
+  const choose=pid=>{q.value='';q.blur();res.classList.remove('on');explore(()=>{const k=keyOf(pid);if(k)pick(k,{fromSearch:true})})};
   q.addEventListener('input',render);q.addEventListener('focus',render);
   q.addEventListener('blur',()=>setTimeout(()=>res.classList.remove('on'),150));
   q.addEventListener('keydown',e=>{
@@ -673,6 +707,7 @@ function setSigned(v){signedIn=v;$('#bSign').textContent=v?'Sign out':'Sign in';
 $('#bSign').onclick=()=>setSigned(!signedIn);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawLand,150);drawGens()});
+});
 })();
 </script>
 </body>
