@@ -332,14 +332,22 @@ $('#clans').innerHTML=Object.entries(CLANS).map(([k,n])=>`<span style="--c:${COL
 const T=TP.tree('kolandi'),N=T.nodes,root=T.root;
 // a person sits with their partners in one row; each couple's children hang from a knot between them
 const PW=172,PH=150,SPW=150,SPH=112,POR=66,SPOR=52,PCY=33,KG=48,GAP=26,UGAP=60,GEN_H=PH+126;
-Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='p'?PH:SPH;if(n.type==='u')n.idx=n.parent.kids.indexOf(n)});
+Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='p'?PH:SPH});
+Object.values(N).forEach(n=>{
+  if(n.type!=='p')return;
+  const L=Math.floor(n.kids.length/2);   // one partner: on the right; two: one each side; more: alternate outward
+  n.kids.forEach((u,i)=>{if(i<L){u.side=-1;u.rank=L-1-i}else{u.side=1;u.rank=i-L}});
+});
+const SAG=8;
 const vis=n=>n.type==='p'?(n.open?n.kids:[]):n.kids;
 function measure(n){
-  if(!n.open||!n.kids.length){n.sw=PW;n.rowOff=0;return}
-  let right=PW,cursor=null,minX=0;
-  n.kids.forEach(u=>{u.rk=right+KG/2;u.rc=right+KG+SPW/2;right+=KG+SPW});
-  let maxX=right;
-  n.kids.forEach(u=>{
+  if(!n.open||!n.kids.length){n.sw=PW;n.rowOff=0;n.pc=PW/2;return}
+  let x=0;
+  n.kids.filter(u=>u.side<0).forEach(u=>{u.rc=x+SPW/2;x+=SPW;u.rk=x+KG/2;x+=KG});
+  n.pc=x+PW/2;x+=PW;
+  n.kids.filter(u=>u.side>0).forEach(u=>{u.rk=x+KG/2;x+=KG;u.rc=x+SPW/2;x+=SPW});
+  let minX=0,maxX=x,cursor=null;
+  n.kids.forEach(u=>{   // partners are already in left-to-right order, so their children blocks never cross
     u.kids.forEach(measure);
     const bw=u.kids.reduce((s,k,j)=>s+k.sw+(j?GAP:0),0);
     if(!bw){u.bl=null;return}
@@ -349,7 +357,7 @@ function measure(n){
   n.rowOff=-minX;n.sw=maxX-minX;
 }
 function place(n,left){
-  n.tx=left+n.rowOff+PW/2;n.ty=n.gen*GEN_H;
+  n.tx=left+n.rowOff+n.pc;n.ty=n.gen*GEN_H;
   if(!n.open)return;
   n.kids.forEach(u=>{
     u.tx=left+n.rowOff+u.rc;u.ty=n.ty;
@@ -442,18 +450,23 @@ function draw(){
     if(!v.link)return;
     const pv=view.get(n.parent.key);if(!pv)return;
     let d;
+    const knotOf=(U,u)=>({x:U.x-u.side*(SPW/2+KG/2),y:U.y+PCY+SAG});
     if(n.type==='u'){
-      // the marriage: a straight tie to the first partner, an arc over the row to each later one
-      const P0=pv.cur,y=c.y+PCY,kx=c.x-SPW/2-KG/2,sx=c.x-SPOR/2-5;
-      if(n.idx===0)d=`M${f1(P0.x+POR/2+5)},${f1(y)}H${f1(sx)}`;
-      else{const top=P0.y-18-12*n.idx,x0=P0.x+POR*.32,y0=P0.y+7;d=`M${f1(x0)},${f1(y0)}C${f1(x0+26)},${f1(top)} ${f1(kx-40)},${f1(top)} ${f1(kx)},${f1(y-16)}L${f1(kx)},${f1(y)}H${f1(sx)}`}
-      v.knot.setAttribute('cx',f1(kx));v.knot.setAttribute('cy',f1(y));v.knot.style.opacity=Math.min(c.o,P0.o).toFixed(3);
+      // a marriage: a soft hanging line between the two, with the knot at its lowest point
+      const P0=pv.cur,s=n.side,y=c.y+PCY,k=knotOf(c,n),ex=c.x-s*(SPOR/2+5);
+      if(n.rank===0){
+        const px=P0.x+s*(POR/2+5),qx=2*k.x-(px+ex)/2,qy=2*k.y-y;
+        d=`M${f1(px)},${f1(y)}Q${f1(qx)},${f1(qy)} ${f1(ex)},${f1(y)}`;
+      }else{
+        // a partner further out: an arc over the row lands on their knot
+        const ax=P0.x+s*POR*.3,ay=P0.y+8,top=P0.y-16-14*n.rank;
+        d=`M${f1(ax)},${f1(ay)}C${f1(ax+s*30)},${f1(top)} ${f1(k.x-s*46)},${f1(top)} ${f1(k.x)},${f1(k.y)}Q${f1((k.x+ex)/2)},${f1(k.y+SAG*.6)} ${f1(ex)},${f1(y)}`;
+      }
+      v.knot.setAttribute('cx',f1(k.x));v.knot.setAttribute('cy',f1(k.y));v.knot.style.opacity=Math.min(c.o,P0.o).toFixed(3);
     }else{
-      // children: down from the couple's knot, along a shared branch, then into each portrait
-      const U=pv.cur,kx=U.x-SPW/2-KG/2,ky=U.y+PCY+6,bus=U.y+PH+66-pv.n.idx*17,cx=c.x,cy=c.y-6,dx=cx-kx;
-      if(Math.abs(dx)<1.5)d=`M${f1(kx)},${f1(ky)}V${f1(cy)}`;
-      else{const s=Math.sign(dx),r=Math.max(0,Math.min(16,Math.abs(dx)/2,(bus-ky)/2,(cy-bus)/2));
-        d=`M${f1(kx)},${f1(ky)}V${f1(bus-r)}Q${f1(kx)},${f1(bus)} ${f1(kx+s*r)},${f1(bus)}H${f1(cx-s*r)}Q${f1(cx)},${f1(bus)} ${f1(cx)},${f1(bus+r)}V${f1(cy)}`}
+      // a child: one smooth curve from the couple's knot into the portrait
+      const k=knotOf(pv.cur,pv.n),x0=k.x,y0=k.y+5,x1=c.x,y1=c.y-6,h=Math.max(30,y1-y0);
+      d=`M${f1(x0)},${f1(y0)}C${f1(x0)},${f1(y0+h*.55)} ${f1(x1)},${f1(y1-h*.5)} ${f1(x1)},${f1(y1)}`;
     }
     v.link.setAttribute('d',d);if(v.spark)v.spark.setAttribute('d',d);
     const o=Math.min(c.o,pv.cur.o).toFixed(3);v.link.style.opacity=o;if(v.spark)v.spark.style.opacity=o;
