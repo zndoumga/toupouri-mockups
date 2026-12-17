@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080B26">
+<meta name="robots" content="noindex">
+<title>Fiche familiale toupouri</title>
+<style>
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/bodoni-normal.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/hanken-normal.woff2) format('woff2')}
+:root{--top:#080B26;--night:#141B47;--low:#251F50;--star:#F6EEDF;--mist:rgba(246,238,223,.66);--faint:rgba(246,238,223,.4);--fire:#F3A24A}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Hanken Grotesk',system-ui,sans-serif;color:var(--star);background:linear-gradient(180deg,var(--top),var(--night) 60%,var(--low));display:grid;place-items:center;padding:28px 20px;-webkit-font-smoothing:antialiased}
+main{width:min(460px,100%)}
+h1{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(36px,9vw,48px);line-height:1.02;letter-spacing:-.01em}
+p{margin-top:14px;font-size:16px;line-height:1.5;color:var(--mist)}
+.file{display:flex;align-items:center;gap:14px;margin-top:28px;padding:16px 18px;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(246,238,223,.16)}
+.file b{display:block;font-weight:600;color:var(--star)}
+.file span{font-size:13.5px;color:var(--faint)}
+.ico{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--fire);color:#1B1030;font-weight:800;font-size:13px}
+button,input{font:inherit}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:58px;margin-top:16px;border:0;border-radius:29px;background:var(--fire);color:#1B1030;font-weight:700;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.5}
+input{width:100%;height:56px;margin-top:16px;border:0;outline:0;border-radius:28px;padding:0 22px;background:rgba(8,11,38,.55);box-shadow:inset 0 0 0 1px rgba(246,238,223,.2);color:var(--star);font-size:16px}
+input:focus{box-shadow:inset 0 0 0 1px var(--fire)}
+.err{min-height:1.4em;margin-top:10px;font-size:14px;color:#FFB08A}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fiche familiale</h1>
+  <p>Le tableau à remplir par la famille : une ligne par personne, avec les listes Sexe et Clan.</p>
+  <div class="file"><span class="ico">XLS</span><div><b>Arbre familial toupouri.xlsx</b><span>Excel, s’ouvre aussi dans Google Sheets</span></div></div>
+  <form id="lock" hidden>
+    <input id="pass" type="password" placeholder="Mot de passe de la famille" aria-label="Mot de passe de la famille" autocomplete="current-password">
+    <button class="btn" type="submit">Déverrouiller</button>
+  </form>
+  <button class="btn" id="get" type="button" hidden>Télécharger la fiche</button>
+  <p class="err" id="err" aria-live="polite"></p>
+</main>
+<script src="fiche.enc.js?v=20261217a"></script>
+<script>
+(()=>{'use strict';
+  const SAVED='toupouri-family-pass',box=window.TP_FILE,$=id=>document.getElementById(id);
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  let url=null;
+  async function open(pass){
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(box.salt),iterations:box.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},key,bytes(box.ct));
+    url=URL.createObjectURL(new Blob([plain],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    $('lock').hidden=true;$('get').hidden=false;$('err').textContent='';
+  }
+  $('get').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=box.name;document.body.appendChild(a);a.click();a.remove()};
+  $('lock').onsubmit=async e=>{e.preventDefault();const p=$('pass').value.trim();if(!p)return;
+    try{await open(p);try{localStorage.setItem(SAVED,p)}catch(_){}}catch(_){$('err').textContent='Ce mot de passe ne correspond pas. Vérifiez-le et réessayez.'}};
+  let saved=null;try{saved=localStorage.getItem(SAVED)}catch(_){}
+  (saved?open(saved):Promise.reject()).catch(()=>{$('lock').hidden=false});
+})();
+</script>
+</body>
+</html>
