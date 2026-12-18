@@ -90,8 +90,8 @@ window.TP = (() => {
   /* ---------- words ---------- */
   const first = p => p.n.split(' ')[0];
   const he = (p, m, f) => (p.sex === 'm' ? m : f);
-  const life = p => (p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `born ${p.ba ? 'c. ' : ''}${p.b}`);
-  const lifeLong = p => (p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `Born ${p.ba ? 'around' : 'in'} ${p.b}`);
+  const life = p => (!p.b ? (p.d ? `died ${p.d}` : '') : p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `born ${p.ba ? 'c. ' : ''}${p.b}`);
+  const lifeLong = p => (!p.b ? (p.d ? `Died ${p.d}` : 'Birth year not recorded') : p.d ? `${p.ba ? 'c. ' : ''}${p.b} – ${p.d}` : `Born ${p.ba ? 'around' : 'in'} ${p.b}`);
   const origin = p => (p.clan === 'out' ? (p.out || 'Not Toupouri') : p.clan === 'unk' ? CLANS.unk : p.vil ? `${CLANS[p.clan]}, ${p.vil}` : CLANS[p.clan]);
   const initials = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2); };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -162,7 +162,7 @@ window.TP = (() => {
   function card(id, signedIn) {
     const p = P[id], priv = !p.d && !signedIn;
     const rows = [];
-    rows.push(['Born', `${p.ba ? 'Around ' : ''}${p.b}${!priv && p.bp ? `, in ${p.bp}` : ''}`]);
+    if (p.b) rows.push(['Born', `${p.ba ? 'Around ' : ''}${p.b}${!priv && p.bp ? `, in ${p.bp}` : ''}`]);
     if (p.d) rows.push(['Died', String(p.d)]);
     if (!priv && p.res) rows.push([p.d ? 'Lived in' : 'Lives in', p.res]);
     if (!priv && p.prof) rows.push(['Work', p.prof]);
