@@ -12,7 +12,7 @@
 @font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300 800;font-display:swap;src:url(fonts/hanken-normal.woff2) format('woff2')}
 :root{
   --top:#080B26; --night:#141B47; --low:#251F50; --ink:#060920;
-  --star:#F6EEDF; --mist:rgba(246,238,223,.66); --faint:rgba(246,238,223,.4); --line:rgba(246,238,223,.13);
+  --star:#F6EEDF; --mist:rgba(246,238,223,.8); --faint:rgba(246,238,223,.58); --line:rgba(246,238,223,.13);
   --fire:#F3A24A; --ember:#E46B3C;
   --serif:'Bodoni Moda',Didot,'Times New Roman',serif;
   --sans:'Hanken Grotesk',ui-sans-serif,system-ui,-apple-system,sans-serif;
@@ -94,7 +94,7 @@ body.intro #topFind{opacity:0;transform:translateY(-8px);pointer-events:none}
 .results.on{display:block}
 .res{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border-radius:16px}
 .res:hover,.res.act{background:rgba(246,238,223,.08)}
-.res .nm{font-family:var(--serif);font-size:19px;line-height:1.15}
+.res .nm{font-weight:600;font-size:16px;line-height:1.2}
 .res .ph,.prow .ph,.c-top .ph{width:34px;height:34px;font-size:12.5px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--c) 70%,transparent)}
 .res .sub{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
 .res-none{padding:14px 16px;color:var(--mist);font-size:14px}
@@ -106,7 +106,7 @@ body.intro #stage{opacity:0;pointer-events:none}
 #gens{position:absolute;inset:0;pointer-events:none}
 .gen{position:absolute;left:0;right:0;top:0;height:0;border-top:1px dashed rgba(246,238,223,.08);transition:opacity .6s}
 .gen span{position:absolute;left:24px;top:12px;font-size:12.5px;line-height:1.35;color:var(--faint)}
-.gen b{display:block;font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px;color:var(--mist)}
+.gen b{display:block;font-weight:600;font-size:14px;letter-spacing:.01em;color:var(--mist)}
 .gen i{display:none;font-style:normal}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -129,10 +129,10 @@ body.intro #stage{opacity:0;pointer-events:none}
 @keyframes spark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
 .node{position:absolute;left:0;top:0;transform-origin:50% 33px}
-.node.p{width:172px}
-.node.u{width:160px}
+.node.p{width:136px}
+.node.u{width:128px}
 .pn,.un{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;transition:opacity .4s}
-.ph{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:500;font-size:23px;letter-spacing:.02em;color:var(--star);
+.ph{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-family:var(--sans);font-weight:600;font-size:20px;letter-spacing:0;color:var(--star);
   background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--c) 42%,#1C2460) 0%,#121842 72%);
   box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent);
   transition:transform .5s var(--ease),box-shadow .4s}
@@ -146,10 +146,10 @@ body.intro #stage{opacity:0;pointer-events:none}
 .minis i{position:relative;z-index:var(--z);width:26px;height:26px;margin-left:-6px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--sans);font-weight:700;font-size:9.5px;color:var(--star);background:#151C48;box-shadow:0 0 0 1.5px var(--c)}
 .minis i:first-child{margin-left:0}
 .node.open .minis{opacity:0;transform:translateX(18px) scale(.6);pointer-events:none}
-.pn .nm{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.12;margin-top:13px;max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.pn .yr{font-size:12.5px;color:var(--faint);margin-top:4px}
-.un .nm{font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.12;margin-top:13px;color:var(--mist);max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.un .yr{font-size:11.5px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pn .nm{font-weight:600;font-size:16px;line-height:1.2;margin-top:10px;max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.pn .yr{font-size:12.5px;color:var(--faint);margin-top:3px}
+.un .nm{font-weight:500;font-size:15px;line-height:1.2;margin-top:10px;color:var(--mist);max-width:100%;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.un .yr{font-size:12px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tg{display:flex;align-items:center;gap:4px;height:24px;margin:9px auto 0;padding:0 10px 0 8px;border-radius:12px;font-size:12px;font-weight:600;color:var(--mist);box-shadow:inset 0 0 0 1px rgba(246,238,223,.22);transition:background .25s,color .25s,opacity .4s}
 .tg:hover{background:var(--star);color:var(--top)}
 .tg svg{width:12px;height:12px;transition:transform .5s var(--ease)}
@@ -178,8 +178,8 @@ body.only .tg,body.only .minis{visibility:hidden}
 .gq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:11px;white-space:nowrap;text-align:left;transition:opacity .4s}
 .gq i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--sans);font-style:normal;color:var(--fire);background:var(--top);box-shadow:0 0 0 1.4px var(--fire);transition:background .25s,color .25s}
 .gq:hover i{background:var(--fire);color:var(--top)}
-.gq span{display:flex;flex-direction:column;font-size:12px;line-height:1.3;color:var(--faint)}
-.gq b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--mist)}
+.gq span{display:flex;flex-direction:column;font-size:12.5px;line-height:1.3;color:var(--faint)}
+.gq b{font-weight:600;font-size:15px;color:var(--star)}
 .gq.dim{opacity:.22!important}
 body.only .origin,body.only .gq{pointer-events:none}
 
@@ -215,18 +215,18 @@ body.card-on #zoom{right:466px}
 .slot-full{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 10px;border-radius:28px;background:rgba(246,238,223,.07);box-shadow:inset 0 0 0 1px rgba(246,238,223,.14);animation:fadeUp .45s var(--ease) both}
 .slot-full .ph,.chain .ph{width:38px;height:38px;font-size:13.5px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--c) 70%,transparent)}
 .slot-full .ph.none,.chain .ph.none{box-shadow:none}
-.slot-full .nm{flex:1;min-width:0;font-family:var(--serif);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-full .nm{flex:1;min-width:0;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot-full .x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--faint)}
 .slot-full .x:hover{color:var(--star)}
 #relOut:not(:empty){margin-top:26px;padding-top:24px;border-top:1px solid rgba(246,238,223,.12)}
-.rel-head{font-family:var(--serif);font-size:25px;line-height:1.25;animation:fadeUp .6s var(--ease) both}
+.rel-head{font-weight:600;font-size:20px;line-height:1.35;animation:fadeUp .6s var(--ease) both}
 .rel-line{margin-top:10px;font-size:14.5px;line-height:1.5;color:var(--mist);animation:fadeUp .6s var(--ease) .08s both}
-#relBody h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--faint);margin:28px 0 12px}
+#relBody h3{font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:28px 0 12px}
 .chain{list-style:none;padding:0}
 .chain li{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i)*60ms + 120ms)}
 .chain .who{display:flex;align-items:center;gap:12px}
-.chain .who .nm{font-family:var(--serif);font-size:18px;line-height:1.2}
-.chain .step{margin-left:16px;padding:7px 0 7px 26px;border-left:1.5px solid rgba(246,238,223,.28);font-family:var(--serif);font-style:italic;font-size:15px;color:var(--faint)}
+.chain .who .nm{font-weight:600;font-size:16px;line-height:1.25}
+.chain .step{margin-left:16px;padding:7px 0 7px 26px;border-left:1.5px solid rgba(246,238,223,.28);font-size:15px;color:var(--faint)}
 .c-top{display:flex;align-items:flex-end;gap:18px;padding-right:48px}
 .c-top .ph.big{width:104px;height:104px;font-size:36px;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 80%,transparent);animation:pop .9s var(--ease) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -239,18 +239,18 @@ body.card-on #zoom{right:466px}
 .c-name .wd{display:inline-block;white-space:nowrap}
 .c-name.long{font-size:38px;line-height:1.05}
 @keyframes letterUp{from{opacity:0;transform:translateY(.5em) rotate(4deg)}}
-.c-life{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--mist);margin-top:10px;animation:fadeUp .7s var(--ease) .3s both}
+.c-life{font-size:15px;color:var(--mist);margin-top:10px;animation:fadeUp .7s var(--ease) .3s both}
 .rise{animation:fadeUp .7s var(--ease) both;animation-delay:calc(var(--i)*60ms + 360ms)}
 .c-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .c-facts{display:grid;grid-template-columns:max-content 1fr;gap:10px 22px;margin-top:28px;font-size:14.5px}
 .c-facts dt{color:var(--faint)}
 .c-note{font-size:14px;line-height:1.55;color:var(--mist)}
-.c-bio{margin-top:26px;font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.5;color:var(--star)}
-#cardBody h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--faint);margin:32px 0 10px}
+.c-bio{margin-top:26px;font-size:16px;line-height:1.6;color:var(--star)}
+#cardBody h3{font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:32px 0 10px}
 .prow{display:flex;align-items:center;gap:14px;width:calc(100% + 20px);margin:0 -10px;padding:9px 10px;border-radius:16px}
 button.prow:hover{background:rgba(246,238,223,.07)}
 
-.prow .nm{font-family:var(--serif);font-size:19px;line-height:1.15}
+.prow .nm{font-weight:600;font-size:16px;line-height:1.2}
 .prow .sub{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
 .u-when{font-size:13px;color:var(--faint);margin:2px 0 10px 48px}
 .kids{display:flex;flex-wrap:wrap;gap:6px;margin-left:48px}
@@ -275,7 +275,11 @@ button.prow:hover{background:rgba(246,238,223,.07)}
   #land{height:18vh}
   .gen span{left:12px}
   .gen b,.gen em{display:none}
-  .gen i{display:block;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--mist)}
+  .gen i{display:block;font-weight:600;font-size:15px;color:var(--mist)}
+  /* the tree is shown zoomed out on a phone, so names are set larger to stay readable */
+  .pn .nm{font-size:18px}
+  .un .nm{font-size:16.5px}
+  .pn .yr,.un .yr{font-size:13px}
   #zoom{right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
   #zoom button:not(#zFit){display:none}
   #clans{display:none}
@@ -367,11 +371,11 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 </aside>
 <div id="toast" role="status"></div>
 
-<script src="data.js?v=20261218b"></script>
+<script src="data.js?v=20261218c"></script>
 <script>for(const k in TP.P)delete TP.P[k];TP.U.length=0;   // only the Going family on this page</script>
-<script src="relate.js?v=20261218b"></script>
-<script src="going.enc.js?v=20261218b"></script>
-<script src="lock.js?v=20261218b"></script>
+<script src="relate.js?v=20261218c"></script>
+<script src="going.enc.js?v=20261218c"></script>
+<script src="lock.js?v=20261218c"></script>
 <script>
 (()=>{'use strict';
 const {P,CLANS,esc,life,lifeLong,first}=TP;
@@ -433,7 +437,7 @@ TP.whenReady(()=>{
 // built in this order: when a couple belongs to two families, their children are drawn under the first (the husband's side here)
 drawClans();
 const BUILD=(TP.FAMILY_ROOTS||[]).filter(id=>P[id]),SHOW=BUILD;
-const FAM_GAP=280,GRP_GAP=34,N={},placed=new Set(),rootOf={};
+const FAM_GAP=170,GRP_GAP=14,N={},placed=new Set(),rootOf={};
 function grow(pid,parent,gen,fam){
   const n={key:'p:'+pid,type:'p',pid,parent,gen,kids:[],fam};N[n.key]=n;
   TP.unionsOf(pid).forEach(u=>{
@@ -465,7 +469,7 @@ const famName=f=>P[f].n.split(' ')[0];
 const bridges=Object.values(N).filter(n=>n.type==='u'&&n.pid&&N['p:'+n.pid]).map(n=>({a:'p:'+n.pid,b:n.key,el:null}));
 const keyOf=pid=>N['p:'+pid]?'p:'+pid:(Object.values(N).find(n=>n.type==='u'&&n.pid===pid)||{}).key;
 // a person sits with their partners in one row; each couple's children hang from a knot between them
-const PW=172,PH=150,SPW=160,SPH=122,POR=66,SPOR=66,PCY=33,KG=48,GAP=26,UGAP=60,GEN_H=PH+126;
+const PW=136,PH=132,SPW=128,SPH=114,POR=66,SPOR=66,PCY=33,KG=38,GAP=14,UGAP=34,GEN_H=PH+88;
 Object.values(N).forEach(n=>{n.open=false;n.w=n.type==='p'?PW:SPW;n.h=n.type==='p'?PH:SPH});
 Object.values(N).forEach(n=>{
   if(n.type!=='p')return;
@@ -550,7 +554,7 @@ bridges.forEach(b=>{
 });
 /* ---------- the origin: one place every family comes from, with a dashed line down to each ---------- */
 // dashed = no person-to-person link is recorded above this point; a "?" marks a family not linked to Lanlan yet
-const ORIG_Y=-268,ORIG_W=220,RAIL_Y=-96;
+const ORIG_Y=-240,ORIG_W=220,RAIL_Y=-78;
 const orig=ORIGIN&&BUILD.length?{el:document.createElement('button'),stem:document.createElementNS(SVGNS,'path'),drops:[]}:null;
 if(orig){
   orig.el.type='button';orig.el.className='origin';
@@ -580,10 +584,10 @@ function drawOrigin(){
     const x0=Math.min(...vs.map(v=>v.cur.x)),x1=Math.max(...vs.map(v=>v.cur.x)),x=(x0+x1)/2,y=Math.min(...vs.map(v=>v.cur.y));
     let p;
     if(vs.length===1)p=`M${f1(x)},${f1(RAIL_Y)}V${f1(y-6)}`;
-    else{const by=y-34;p=`M${f1(x)},${f1(RAIL_Y)}V${f1(by)}M${f1(x0)},${f1(by)}H${f1(x1)}`+vs.map(v=>`M${f1(v.cur.x)},${f1(by)}V${f1(v.cur.y-6)}`).join('')}
+    else{const by=y-28;p=`M${f1(x)},${f1(RAIL_Y)}V${f1(by)}M${f1(x0)},${f1(by)}H${f1(x1)}`+vs.map(v=>`M${f1(v.cur.x)},${f1(by)}V${f1(v.cur.y-6)}`).join('')}
     d.path.setAttribute('d',p);
     const op=Math.min(...vs.map(v=>v.cur.o));d.path.style.opacity=op.toFixed(3);o=Math.max(o,op);xs.push(x);
-    if(d.q){d.q.style.transform=`translate(${f1(x-15)}px,${f1(y-112)}px)`;d.q.style.opacity=op.toFixed(3)}
+    if(d.q){d.q.style.transform=`translate(${f1(x-15)}px,${f1(y-84)}px)`;d.q.style.opacity=op.toFixed(3)}
   });
   orig.el.style.display=orig.stem.style.display=xs.length?'':'none';
   if(!xs.length)return;
@@ -650,7 +654,7 @@ function draw(){
     b.cross.style.display=b.spark.style.display=on?'':'none';
     if(!on)return;
     // from the parents' knot, along the same branch as their other children, into the person's place by their partner
-    const U=vu.cur,kx=U.x-vu.n.side*(SPW/2+KG/2),ky=U.y+PCY+5,cx=vt.cur.x,cy=vt.cur.y-6,bus=U.y+PH+72-vu.n.ord*14,dx=cx-kx,sg=Math.sign(dx)||1,r=Math.max(0,Math.min(4,Math.abs(dx)/2));
+    const U=vu.cur,kx=U.x-vu.n.side*(SPW/2+KG/2),ky=U.y+PCY+5,cx=vt.cur.x,cy=vt.cur.y-6,bus=U.y+PH+50-vu.n.ord*12,dx=cx-kx,sg=Math.sign(dx)||1,r=Math.max(0,Math.min(4,Math.abs(dx)/2));
     const d=Math.abs(dx)<1.5?`M${f1(kx)},${f1(ky)}V${f1(cy)}`:`M${f1(kx)},${f1(ky)}V${f1(bus-r)}Q${f1(kx)},${f1(bus)} ${f1(kx+sg*r)},${f1(bus)}H${f1(cx-sg*r)}Q${f1(cx)},${f1(bus)} ${f1(cx)},${f1(bus+r)}V${f1(cy)}`;
     b.cross.setAttribute('d',d);b.spark.setAttribute('d',d);
     const o=Math.min(U.o,vt.cur.o).toFixed(3);b.cross.style.opacity=o;b.spark.style.opacity=o;
@@ -687,7 +691,7 @@ function draw(){
     }else{
       // a child: straight down from the couple's knot, along the family's branch, straight down into the portrait.
       // each marriage has its own branch height (later ones closer to the row), so branches never overlap
-      const k=knotOf(pv.cur,pv.n),kx=k.x,ky=pv.n.ghost?pv.cur.y+PH+2:k.y+5,cx=c.x,cy=c.y-6,dx=cx-kx,bus=pv.cur.y+PH+72-pv.n.ord*14;
+      const k=knotOf(pv.cur,pv.n),kx=k.x,ky=pv.n.ghost?pv.cur.y+PH+2:k.y+5,cx=c.x,cy=c.y-6,dx=cx-kx,bus=pv.cur.y+PH+50-pv.n.ord*12;
       if(Math.abs(dx)<1.5)d=`M${f1(kx)},${f1(ky)}V${f1(cy)}`;
       else{const s=Math.sign(dx),r=Math.max(0,Math.min(4,Math.abs(dx)/2,(bus-ky)/2,(cy-bus)/2));
         d=`M${f1(kx)},${f1(ky)}V${f1(bus-r)}Q${f1(kx)},${f1(bus)} ${f1(kx+s*r)},${f1(bus)}H${f1(cx-s*r)}Q${f1(cx)},${f1(bus)} ${f1(cx)},${f1(bus+r)}V${f1(cy)}`}
