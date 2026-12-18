@@ -168,6 +168,20 @@ body.only .tg,body.only .minis{visibility:hidden}
 .slot-full .ph{box-shadow:0 0 0 2px var(--fire)!important}
 .node.dim .pn,.node.dim .un,.node.dim .tg{opacity:.26}
 .node.ghost{visibility:hidden;pointer-events:none}
+/* the origin every family comes from, and the dashed lines where no person-to-person link is known */
+.origin{position:absolute;left:0;top:0;width:220px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--star)}
+.origin .hut{width:50px;height:42px;fill:none;stroke:var(--fire);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--ease)}
+.origin:hover .hut{transform:translateY(-3px)}
+.origin b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1;margin-top:10px;letter-spacing:.01em}
+.origin span{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin-top:8px}
+#links path.orig{stroke:var(--star);stroke-opacity:.34;stroke-width:calc(1.3px*var(--w));stroke-dasharray:calc(3px*var(--w)) calc(6px*var(--w))}
+.gq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:11px;white-space:nowrap;text-align:left;transition:opacity .4s}
+.gq i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--sans);font-style:normal;color:var(--fire);background:var(--top);box-shadow:0 0 0 1.4px var(--fire);transition:background .25s,color .25s}
+.gq:hover i{background:var(--fire);color:var(--top)}
+.gq span{display:flex;flex-direction:column;font-size:12px;line-height:1.3;color:var(--faint)}
+.gq b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--mist)}
+.gq.dim{opacity:.22!important}
+body.only .origin,body.only .gq{pointer-events:none}
 
 /* ---------- small controls ---------- */
 #zoom{position:fixed;z-index:15;right:22px;bottom:22px;display:flex;flex-direction:column;gap:6px;transition:right .6s var(--ease),opacity .6s}
@@ -353,11 +367,11 @@ button.prow:hover{background:rgba(246,238,223,.07)}
 </aside>
 <div id="toast" role="status"></div>
 
-<script src="data.js?v=20261218a"></script>
+<script src="data.js?v=20261218b"></script>
 <script>for(const k in TP.P)delete TP.P[k];TP.U.length=0;   // only the Going family on this page</script>
-<script src="relate.js?v=20261218a"></script>
-<script src="going.enc.js?v=20261218a"></script>
-<script src="lock.js?v=20261218a"></script>
+<script src="relate.js?v=20261218b"></script>
+<script src="going.enc.js?v=20261218b"></script>
+<script src="lock.js?v=20261218b"></script>
 <script>
 (()=>{'use strict';
 const {P,CLANS,esc,life,lifeLong,first}=TP;
@@ -419,7 +433,7 @@ TP.whenReady(()=>{
 // built in this order: when a couple belongs to two families, their children are drawn under the first (the husband's side here)
 drawClans();
 const BUILD=(TP.FAMILY_ROOTS||[]).filter(id=>P[id]),SHOW=BUILD;
-const FAM_GAP=280,N={},placed=new Set(),rootOf={};
+const FAM_GAP=280,GRP_GAP=34,N={},placed=new Set(),rootOf={};
 function grow(pid,parent,gen,fam){
   const n={key:'p:'+pid,type:'p',pid,parent,gen,kids:[],fam};N[n.key]=n;
   TP.unionsOf(pid).forEach(u=>{
@@ -430,7 +444,11 @@ function grow(pid,parent,gen,fam){
   });
   return n;
 }
-BUILD.forEach(id=>{rootOf[id]=grow(id,null,0,id)});
+// families the document doesn't link to Lanlan yet: each starts on its estimated generation, under the shared origin
+const ORIGIN=TP.FAMILY_ORIGIN||null;
+const GROUPS=(TP.FAMILY_GROUPS||[]).map(g=>({...g,heads:g.heads.filter(id=>P[id])})).filter(g=>g.heads.length);
+const groupOf={};GROUPS.forEach(g=>g.heads.forEach(id=>{groupOf[id]=g}));
+BUILD.forEach(id=>{rootOf[id]=grow(id,null,groupOf[id]?groupOf[id].gen:0,id)});
 // line each family up with the family it married into, so in-laws sit on the same generation row
 {const fixed=new Set([BUILD[0]]);
  BUILD.slice(1).forEach(f=>{
@@ -530,10 +548,56 @@ bridges.forEach(b=>{
   b.cross=document.createElementNS(SVGNS,'path');b.cross.setAttribute('class','ln on cross');b.cross.style.stroke=c;b.cross.style.color=c;links.appendChild(b.cross);
   b.spark=document.createElementNS(SVGNS,'path');b.spark.setAttribute('class','spark cross');b.spark.setAttribute('pathLength','1');links.appendChild(b.spark);
 });
+/* ---------- the origin: one place every family comes from, with a dashed line down to each ---------- */
+// dashed = no person-to-person link is recorded above this point; a "?" marks a family not linked to Lanlan yet
+const ORIG_Y=-268,ORIG_W=220,RAIL_Y=-96;
+const orig=ORIGIN&&BUILD.length?{el:document.createElement('button'),stem:document.createElementNS(SVGNS,'path'),drops:[]}:null;
+if(orig){
+  orig.el.type='button';orig.el.className='origin';
+  orig.el.innerHTML=`<svg class="hut" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 19 24 3l22 16"/><path d="M8 15.5V34q16 5 32 0V15.5"/><path d="M20.5 36.4V28h7v8.4"/></svg><b>${esc(ORIGIN.name)}</b><span>${esc(ORIGIN.place)}</span>`;
+  world.appendChild(orig.el);
+  orig.stem.setAttribute('class','orig');links.prepend(orig.stem);
+  [{heads:[BUILD[0]],g:null},...GROUPS.map(g=>({heads:g.heads,g}))].forEach(f=>{
+    const d={...f,path:document.createElementNS(SVGNS,'path'),q:null};
+    d.path.setAttribute('class','orig');links.prepend(d.path);
+    if(f.g){
+      d.q=document.createElement('button');d.q.type='button';d.q.className='gq';d.q.dataset.head=f.heads[0];
+      d.q.innerHTML=`<i>?</i><span><b>${esc(f.g.place)}</b>${esc(f.g.label)}, not linked yet</span>`;
+      world.appendChild(d.q);
+    }
+    orig.drops.push(d);
+  });
+}
+const mid=a=>(Math.min(...a)+Math.max(...a))/2;
+const originX=()=>mid(orig.drops.map(d=>mid(d.heads.map(id=>N['p:'+id].tx))));   // where it will sit once the layout settles
+function drawOrigin(){
+  if(!orig)return;
+  const xs=[];let o=0;
+  orig.drops.forEach(d=>{
+    const vs=only?[]:d.heads.map(id=>view.get('p:'+id)).filter(v=>v&&!v.leaving);
+    d.path.style.display=vs.length?'':'none';if(d.q)d.q.style.display=vs.length?'':'none';
+    if(!vs.length)return;
+    const x0=Math.min(...vs.map(v=>v.cur.x)),x1=Math.max(...vs.map(v=>v.cur.x)),x=(x0+x1)/2,y=Math.min(...vs.map(v=>v.cur.y));
+    let p;
+    if(vs.length===1)p=`M${f1(x)},${f1(RAIL_Y)}V${f1(y-6)}`;
+    else{const by=y-34;p=`M${f1(x)},${f1(RAIL_Y)}V${f1(by)}M${f1(x0)},${f1(by)}H${f1(x1)}`+vs.map(v=>`M${f1(v.cur.x)},${f1(by)}V${f1(v.cur.y-6)}`).join('')}
+    d.path.setAttribute('d',p);
+    const op=Math.min(...vs.map(v=>v.cur.o));d.path.style.opacity=op.toFixed(3);o=Math.max(o,op);xs.push(x);
+    if(d.q){d.q.style.transform=`translate(${f1(x-15)}px,${f1(y-112)}px)`;d.q.style.opacity=op.toFixed(3)}
+  });
+  orig.el.style.display=orig.stem.style.display=xs.length?'':'none';
+  if(!xs.length)return;
+  const ox=mid(xs);
+  orig.stem.setAttribute('d',`M${f1(ox)},${f1(ORIG_Y+126)}V${f1(RAIL_Y)}M${f1(Math.min(...xs))},${f1(RAIL_Y)}H${f1(Math.max(...xs))}`);
+  orig.stem.style.opacity=o.toFixed(3);
+  orig.el.style.transform=`translate(${f1(ox-ORIG_W/2)}px,${f1(ORIG_Y)}px)`;orig.el.style.opacity=o.toFixed(3);
+}
+
 const cam={x:0,y:0,k:1};let camAnim=null,animT0=0,raf=0;
 const DUR=720,ease=x=>1-Math.pow(1-x,4);
 function relayout(){
-  let fx=0;(only?pathRoots:roots).forEach(r=>{measure(r);place(r,fx);fx+=r.sw+FAM_GAP});
+  // heads of one group stand close together; separate families keep a wide gap
+  let fx=0,prev=null;(only?pathRoots:roots).forEach(r=>{measure(r);const g=groupOf[r.pid];if(prev)fx+=g&&g===groupOf[prev.pid]?GRP_GAP:FAM_GAP;place(r,fx);fx+=r.sw;prev=r});
   document.body.classList.toggle('only',!!only);
   const visible=new Set();(only?pathRoots:roots).forEach(function walk(n){visible.add(n.key);vis(n).forEach(walk)});
   let order=0;
@@ -631,6 +695,7 @@ function draw(){
     v.link.setAttribute('d',d);if(v.spark)v.spark.setAttribute('d',d);
     const o=Math.min(c.o,pv.cur.o).toFixed(3);v.link.style.opacity=o;if(v.spark)v.spark.style.opacity=o;
   });
+  drawOrigin();
 }
 const sky=$('#sky');
 function applyCam(){
@@ -664,13 +729,14 @@ function freeArea(){
   if(isMob())return on?{l:14,r:W-14,t:10,b:H-(rel.on?Math.min(H*.58,560):Math.min(H*.84,740))-6}:{l:14,r:W-14,t:150,b:H-70};
   return{l:170,r:on?W-470:W-80,t:110,b:H-40};
 }
-function bboxOf(keys){
+function bboxOf(keys,withOrigin){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   keys.forEach(k=>{const n=N[k],v=view.get(k);if(!n||!v||v.leaving)return;x0=Math.min(x0,n.tx-n.w/2);x1=Math.max(x1,n.tx+n.w/2);y0=Math.min(y0,n.ty);y1=Math.max(y1,n.ty+n.h)});
+  if(withOrigin&&orig&&!only&&x1>x0){const ox=originX();x0=Math.min(x0,ox-ORIG_W/2);x1=Math.max(x1,ox+ORIG_W/2);y0=Math.min(y0,ORIG_Y)}
   return{x0,y0,x1,y1,w:x1-x0,h:y1-y0};
 }
-function fitKeys(keys,{sync=false,focus=null,minK=null,maxK=1,instant=false,dur=DUR}={}){
-  const f=freeArea(),b=bboxOf(keys);if(b.w<0)return;
+function fitKeys(keys,{sync=false,focus=null,minK=null,maxK=1,instant=false,dur=DUR,origin=false}={}){
+  const f=freeArea(),b=bboxOf(keys,origin);if(b.w<0)return;
   const fw=f.r-f.l,fh=f.b-f.t;if(minK===null)minK=isMob()?.62:.5;
   let k=Math.min(fw/b.w,fh/b.h,maxK),to;
   if(k<minK&&focus){k=isMob()?.7:.78;to={k,x:(f.l+f.r)/2-focus.tx*k,y:f.t+fh*.16-focus.ty*k}}
@@ -711,6 +777,8 @@ function applyHL(){
     else if(!lon&&v.spark){v.spark.remove();v.spark=null}
   });
   bridges.forEach(b=>b.el.classList.toggle('on',!merges.includes(b)&&!!hl&&hl.has(b.a)&&hl.has(b.b)));
+  // the selected person's family keeps its line up to the origin; the others fade
+  if(orig)orig.drops.forEach(d=>{const dim=!!hl&&!d.heads.some(id=>hl.has('p:'+id));d.path.classList.toggle('dim',dim);if(d.q)d.q.classList.toggle('dim',dim)});
 }
 function pick(key,opts={}){
   const n=N[key];if(!n)return;
@@ -765,6 +833,8 @@ function renderCard(key){
   h+=`<div class="c-acts ${r()}"><button class="btn ghost sm" type="button" data-act="lineage">Show lineage</button><button class="btn ghost sm" type="button" data-act="relate">How are we related?</button></div>`;
   h+=`<dl class="c-facts ${r()}">${c.rows.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
   if(c.bio)h+=`<p class="c-bio ${r()}">${esc(c.bio)}</p>`;
+  const grp=groupOf[n.fam];
+  if(grp)h+=`<section class="${r()}"><h3>Not linked to Lanlan yet</h3><p class="c-note">${esc(`${grp.place}, ${grp.label}. The document doesn’t say how this family joins Lanlan’s line; the author writes that the research continues. ${grp.why}`)}</p></section>`;
   if(p.note)h+=`<section class="${r()}"><h3>Transcription notes</h3><p class="c-note">${esc(p.note)}</p></section>`;
   h+=`<section class="${r()}"><h3>Parents</h3>${c.parents.length?c.parents.map(prow).join(''):`<p class="none">${esc(c.noParents)}</p>`}</section>`;
   h+=`<section class="${r()}"><h3>Partners and children</h3>${c.unions.length?c.unions.map(u=>`<div class="u">${u.partner?prow(u.partner):`<div class="prow">${portrait(null)}<span><span class="nm">Not recorded</span><span class="sub">Add when known</span></span></div>`}<p class="u-when">${esc(u.when)}</p>${u.kids.length?`<div class="kids">${u.kids.map(k=>`<button class="kid" type="button" data-go="${k.id}">${esc(k.n)}</button>`).join('')}</div>`:''}</div>`).join(''):'<p class="none">No partner or children recorded yet.</p>'}</section>`;
@@ -804,13 +874,15 @@ addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.012:.0017)))},{passive:false});
 stage.addEventListener('click',e=>{
   if(moved){moved=false;return}
+  const gq=e.target.closest('.gq');if(gq){const k=keyOf(gq.dataset.head);if(k)pick(k);return}
+  if(e.target.closest('.origin')){toast('The document opens: “Les Mbarhãy-Going puisent leur origine de la grande famille se trouvant à Going au sud du Tchad.”');return}
   const node=e.target.closest('.node');if(!node){if(!rel.on)closeCard();return}
   const n=N[node.dataset.key];
   if(e.target.closest('.tg')||e.target.closest('.minis'))toggleNode(n);else if(e.target.closest('.pn,.un'))pick(n.key);
 });
 // the tree frame never scrolls on its own (keyboard focus can try to)
 stage.addEventListener('scroll',()=>{stage.scrollLeft=0;stage.scrollTop=0});
-$('#zIn').onclick=()=>zoomBy(1.3);$('#zOut').onclick=()=>zoomBy(1/1.3);$('#zFit').onclick=()=>fitKeys(allVisible(),{minK:.26});
+$('#zIn').onclick=()=>zoomBy(1.3);$('#zOut').onclick=()=>zoomBy(1/1.3);$('#zFit').onclick=()=>fitKeys(allVisible(),{minK:.22,origin:true});
 
 /* ---------- search ---------- */
 function bindSearch(box,onChoose){
